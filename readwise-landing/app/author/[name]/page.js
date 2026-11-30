@@ -59,7 +59,7 @@ export default async function AuthorPage({ params }) {
                             {books?.map(book => (
                                 <Link 
                                     key={book.id}
-                                    href={`/books/${book.id}`}
+                                    href={`/book/${book.id}`}
                                     className="bg-white p-4 rounded-xl shadow hover:shadow-lg transition flex gap-4"
                                 >
                                     {book.cover_url ? (

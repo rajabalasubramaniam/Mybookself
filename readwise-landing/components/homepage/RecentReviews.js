@@ -29,7 +29,7 @@ export default function RecentReviews({ reviews }) {
                                         {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
                                     </div>
                                 </div>
-                                <Link href={`/books/${review.book_id}`} className="hover:underline">
+                                <Link href={`/book/${review.book_id}`} className="hover:underline">
                                     <p className="text-sm text-blue-900 font-medium">
                                         {review.book?.title}
                                     </p>

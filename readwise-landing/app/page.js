@@ -93,13 +93,13 @@ export default async function Home() {
                   <h3 className="font-display text-2xl text-forest-900 mb-4">New on MyBookSelf</h3>
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
                     {featuredBooks.map((book) => (
-                      <div key={book.id}>
+                      <Link key={book.id} href={`/book/${book.id}`} className="block group">
                         <div className="aspect-[2/3] rounded-md overflow-hidden bg-peach-200 shadow-[3px_3px_0_rgba(18,53,36,.18)]">
                           {book.cover_url ? <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-2 text-center text-xs text-forest-700">{book.title}</div>}
                         </div>
                         <p className="text-xs font-medium text-forest-900 mt-2 line-clamp-2">{book.title}</p>
                         <p className="text-[11px] text-forest-600 truncate">{book.author || "Unknown"}</p>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>

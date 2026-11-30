@@ -40,7 +40,7 @@ export default function TrendingCarousel({ books }) {
                     </button>
 
                     <div className="flex-1 mx-8">
-                        <Link href={`/books/${books[currentIndex].book?.id || books[currentIndex].id}`}>
+                        <Link href={`/book/${books[currentIndex].book?.id || books[currentIndex].id}`}>
                             <div className="bg-white/10 rounded-xl p-6 backdrop-blur-sm hover:bg-white/20 transition">
                                 <div className="flex items-center gap-6">
                                     {books[currentIndex].book?.cover_url || books[currentIndex].cover_url ? (

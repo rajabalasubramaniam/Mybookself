@@ -22,6 +22,12 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold text-blue-900 mt-6 mb-2">Buying and selling</h2>
         <p>Where books are offered through MyBookSelf, the seller is responsible for the book, delivery and returns. MyBookSelf may charge sellers a commission or listing fee, which will be shown before it applies.</p>
 
+        <h2 className="text-xl font-semibold text-blue-900 mt-6 mb-2">Who can use it</h2>
+        <p>You must be 18 or older. One person, one account. Fake, automated or bulk signups are deleted.</p>
+
+        <h2 className="text-xl font-semibold text-blue-900 mt-6 mb-2">Law</h2>
+        <p>These terms are governed by the laws of India. Disputes are handled by the courts where the MyBookSelf operator is based.</p>
+
         <h2 className="text-xl font-semibold text-blue-900 mt-6 mb-2">Service</h2>
         <p>The service is provided as is while we are growing, and it may change or be unavailable at times. To the extent allowed by law, we are not liable for indirect losses.</p>
 
