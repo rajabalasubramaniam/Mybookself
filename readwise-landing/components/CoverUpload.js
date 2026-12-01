@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "../lib/supabase/client";
+import Icon from "../components/Icon";
 
 // Shrinks a photo to a small JPEG so uploads are fast on mobile data
 async function resizeToJpeg(file, maxSide = 700, quality = 0.8) {
@@ -49,14 +50,26 @@ export default function CoverUpload({ value, onChange, id = "cover-photo-input",
         }
     };
 
+    const camId = `${id}-camera`;
+    const galId = `${id}-gallery`;
+    const inputs = (
+        <>
+            <input id={camId} type="file" accept="image/*" capture="environment" onChange={handleFile} disabled={busy} className="sr-only" />
+            <input id={galId} type="file" accept="image/*" onChange={handleFile} disabled={busy} className="sr-only" />
+        </>
+    );
+
     if (compact) {
         return (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {value && <img src={value} alt="Cover preview" className="w-8 h-11 object-cover rounded border" />}
-                <label htmlFor={id} className="cursor-pointer text-xs text-blue-700 underline">
-                    {busy ? "Uploading..." : value ? "Retake cover photo" : "📷 Add cover photo"}
-                </label>
-                <input id={id} type="file" accept="image/*" capture="environment" onChange={handleFile} disabled={busy} className="sr-only" />
+                {busy ? <span className="text-xs text-gray-500">Uploading...</span> : (
+                    <>
+                        <label htmlFor={camId} className="cursor-pointer text-xs text-blue-700 underline"><Icon name="camera" size={14} /> Take photo</label>
+                        <label htmlFor={galId} className="cursor-pointer text-xs text-blue-700 underline"><Icon name="image" size={14} /> From gallery</label>
+                    </>
+                )}
+                {inputs}
                 {error && <span className="text-xs text-red-600">{error}</span>}
             </div>
         );
@@ -74,21 +87,13 @@ export default function CoverUpload({ value, onChange, id = "cover-photo-input",
                     </div>
                 )}
                 <div>
-                    <label
-                        htmlFor={id}
-                        className="inline-block cursor-pointer bg-blue-900 text-white px-4 py-2 rounded-lg hover:bg-blue-800 text-sm"
-                    >
-                        {busy ? "Uploading..." : value ? "Retake photo" : "Take or choose photo"}
-                    </label>
-                    <input
-                        id={id}
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={handleFile}
-                        disabled={busy}
-                        className="sr-only"
-                    />
+                    {busy ? <p className="text-sm text-gray-500">Uploading...</p> : (
+                        <div className="flex flex-wrap gap-2">
+                            <label htmlFor={camId} className="inline-block cursor-pointer bg-blue-900 text-white px-4 py-2 rounded-lg hover:bg-blue-800 text-sm"><Icon name="camera" size={14} /> Take photo</label>
+                            <label htmlFor={galId} className="inline-block cursor-pointer border border-blue-900 text-blue-900 px-4 py-2 rounded-lg hover:bg-blue-50 text-sm"><Icon name="image" size={14} /> Choose from gallery</label>
+                        </div>
+                    )}
+                    {inputs}
                     {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
                 </div>
             </div>

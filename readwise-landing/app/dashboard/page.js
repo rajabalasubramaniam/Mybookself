@@ -9,6 +9,7 @@ import NextBook from '../../components/NextBook';
 import ShelfHealth from '../../components/ShelfHealth';
 import ReadingStreak from '../../components/ReadingStreak';
 import Challenges from './Challenges';
+import Icon from "../../components/Icon";
 
 export default function Dashboard() {
     const [user, setUser] = useState(null);
@@ -103,46 +104,46 @@ export default function Dashboard() {
                 <div className="grid md:grid-cols-2 gap-6">
                     <Link href="/books/add" 
                           className="bg-white p-6 rounded-xl shadow hover:shadow-lg border-2 border-dashed border-gray-300">
-                        <h3 className="text-xl font-semibold text-blue-900">➕ Add New Book</h3>
+                        <h3 className="text-xl font-semibold text-blue-900"><Icon name="plus" size={20} className="mr-1" /> Add new book</h3>
                     </Link>
                     <Link href="/books" 
                           className="bg-white p-6 rounded-xl shadow hover:shadow-lg">
-                        <h3 className="text-xl font-semibold text-blue-900">📚 View My Library</h3>
+                        <h3 className="text-xl font-semibold text-blue-900"><Icon name="book" size={20} className="mr-1" /> My shelf</h3>
                     </Link>
 					
 					<Link href="/dashboard/my-reviews" 
 						  className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-						<h3 className="text-xl font-semibold text-blue-900 mb-2">⭐ My Reviews</h3>
+						<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="star" size={20} className="mr-1" /> My reviews</h3>
 						<p className="text-gray-600">View and manage your book reviews</p>
 					</Link>
 					<Link href="/dashboard/statistics" className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-						<h3 className="text-xl font-semibold text-blue-900 mb-2">📊 My Statistics</h3>
+						<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="chart" size={20} className="mr-1" /> My statistics</h3>
 						<p className="text-gray-600">Discover your reading patterns and favorite genres</p>
 						</Link>
 					<Link href="/dashboard/recommendations" className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-						<h3 className="text-xl font-semibold text-blue-900 mb-2">📖 Recommendations</h3>
+						<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="bookOpen" size={20} className="mr-1" /> Next book</h3>
 						<p className="text-gray-600">Discover books you'll love</p>
 					</Link>
 					<Link href="/dashboard/writings" className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-						<h3 className="text-xl font-semibold text-blue-900 mb-2">✍️ My Writings</h3>
+						<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="pen" size={20} className="mr-1" /> My writings</h3>
 						<p className="text-gray-600">Long-form essays and personal reflections</p>
 					</Link>
 
 					<Link href={`/profile/${user.id}`} className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-							<h3 className="text-xl font-semibold text-blue-900 mb-2">👤 My Profile</h3>
+							<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="user" size={20} className="mr-1" /> My profile</h3>
 						<p className="text-gray-600">View your public profile</p>
 					</Link>
 					
 					{profile.role === 'writer' && (
 					<Link href="/writer/books" className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-					<h3 className="text-xl font-semibold text-blue-900 mb-2">✍️ My Books</h3>
+					<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="pen" size={20} className="mr-1" /> My books</h3>
 					<p className="text-gray-600">Manage your written books</p>
 					</Link>
 					)}
 
 					{profile.role === 'publisher' && (
 					<Link href="/publisher/inventory" className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-					<h3 className="text-xl font-semibold text-blue-900 mb-2">📦 Inventory</h3>
+					<h3 className="text-xl font-semibold text-blue-900 mb-2"><Icon name="box" size={20} className="mr-1" /> Inventory</h3>
 					<p className="text-gray-600">Manage your stock and prices</p>
 					</Link>
 					)}
@@ -150,7 +151,7 @@ export default function Dashboard() {
 				
 				{/* Statistics component */}
 				<div className="mt-12">
-					<h2 className="text-2xl font-bold text-blue-900 mb-6">📊 Your Reading Statistics</h2>
+					<h2 className="text-2xl font-bold text-blue-900 mb-6">Your reading statistics</h2>
 					<Statistics />
 				</div>
 				

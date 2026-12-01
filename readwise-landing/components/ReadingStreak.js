@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "../lib/supabase/client";
 import { computeStreak } from "../lib/streak";
+import Icon from "../components/Icon";
 
 export default function ReadingStreak({ books, onLogged }) {
   const supabase = createClient();
@@ -48,7 +49,7 @@ export default function ReadingStreak({ books, onLogged }) {
   return (
     <div className="bg-white rounded-xl shadow p-5">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-bold text-blue-900">🔥 Reading streak</h2>
+        <h2 className="text-lg font-bold text-blue-900"><Icon name="flame" className="mr-2 text-gold-600" />Reading streak</h2>
         <span className="text-sm text-gray-500">Best: {s.best} {s.best === 1 ? "day" : "days"}</span>
       </div>
       <div className="flex items-end gap-4">

@@ -6,11 +6,25 @@ import { createClient } from "../lib/supabase/client";
 import { Suspense } from 'react';
 import SearchParamsHandler from '../app/components/SearchParamsHandler';
 import NotificationBell from "./NotificationBell";
+import Icon from "./Icon";
 
 export default function Header() {
     const [open, setOpen] = useState(false);
     const [user, setUser] = useState(null);
     const [profile, setProfile] = useState(null);
+    const [installEvt, setInstallEvt] = useState(null);
+    useEffect(() => {
+        const h = (e) => { e.preventDefault(); setInstallEvt(e); };
+        window.addEventListener('beforeinstallprompt', h);
+        return () => window.removeEventListener('beforeinstallprompt', h);
+    }, []);
+    const installApp = async () => {
+        if (!installEvt) return;
+        installEvt.prompt();
+        await installEvt.userChoice;
+        setInstallEvt(null);
+    };
+
     const pathname = usePathname();
     const supabase = createClient();
 
@@ -69,10 +83,10 @@ export default function Header() {
                             </Link>
                             <NotificationBell />
                             {role === 'writer' && (
-                                <Link href="/writer/books" className="hover:text-blue-900">✍️ My Books</Link>
+                                <Link href="/writer/books" className="hover:text-blue-900"><Icon name="pen" size={16} /> My Books</Link>
                             )}
                             {role === 'publisher' && (
-                                <Link href="/publisher/inventory" className="hover:text-blue-900">📦 Inventory</Link>
+                                <Link href="/publisher/inventory" className="hover:text-blue-900"><Icon name="box" size={16} /> Inventory</Link>
                             )}
                             {profile?.is_admin && (
                                 <Link href="/admin" className="hover:text-blue-900">Admin</Link>
@@ -112,8 +126,8 @@ export default function Header() {
                 </nav>
 
                 {/* Mobile menu button */}
-                <button className="md:hidden text-2xl px-2" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
-                    ☰
+                <button className="md:hidden px-2 py-1 text-forest-900" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
+                    <Icon name={open ? "close" : "menu"} size={26} />
                 </button>
             </div>
 
@@ -123,18 +137,19 @@ export default function Header() {
                     {user ? (
                         <>
                             <Link href="/books/add" className="block py-3 mt-2 bg-amber-500 text-white text-center rounded-lg font-medium">+ Add Books</Link>
-                            <Link href="/books/scan" className="block py-2">📷 Scan barcodes</Link>
+                            <Link href="/books/scan" className="block py-2"><Icon name="scan" size={16} /> Scan barcodes</Link>
                             <Link href="/dashboard" className="block py-2">Dashboard</Link>
                             <Link href="/books" className="block py-2">My Shelf</Link>
                             <Link href="/dashboard/statistics" className="block py-2">Insights</Link>
                             <Link href="/dashboard/recommendations" className="block py-2">Next Book</Link>
-                            {role === 'writer' && <Link href="/writer/books" className="block py-2">✍️ My Books</Link>}
-                            {role === 'publisher' && <Link href="/publisher/inventory" className="block py-2">📦 Inventory</Link>}
+                            {role === 'writer' && <Link href="/writer/books" className="block py-2"><Icon name="pen" size={16} /> My Books</Link>}
+                            {role === 'publisher' && <Link href="/publisher/inventory" className="block py-2"><Icon name="box" size={16} /> Inventory</Link>}
                             {profile?.is_admin && <Link href="/admin" className="block py-2">Admin</Link>}
                             <hr className="my-2" />
                             <Link href={`/profile/${user.id}`} className="block py-2">My Profile</Link>
                             <Link href={editHref} className="block py-2">Edit Profile</Link>
                             <Link href="/profile/edit" className="block py-2">Privacy and Goal</Link>
+                            {installEvt && <button onClick={installApp} className="block w-full text-left py-2"><Icon name="download" size={16} /> Install the app</button>}
                             <button onClick={handleLogout} className="block w-full text-left py-2 text-red-600">Sign Out</button>
                         </>
                     ) : (

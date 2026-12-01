@@ -6,12 +6,13 @@ import { createClient } from "../../lib/supabase/client";
 import ShelfHealth from "../../components/ShelfHealth";
 import NextBook from "../../components/NextBook";
 import ReadingStreak from "../../components/ReadingStreak";
+import Icon from "../../components/Icon";
 
 const STATUS_TABS = [
   ["all", "All"],
-  ["currently_reading", "📖 Reading"],
-  ["queue", "📚 Unread"],
-  ["finished", "✅ Finished"],
+  ["currently_reading", "Reading"],
+  ["queue", "Unread"],
+  ["finished", "Finished"],
 ];
 const STATUS_BADGE = { currently_reading: "bg-amber-500", queue: "bg-blue-700", finished: "bg-green-600" };
 
@@ -151,7 +152,7 @@ export default function BooksPage() {
               {shelves.length > 0 && (
                 <select value={shelf} onChange={e => setShelf(e.target.value)} className="border rounded px-2 py-2 text-sm">
                   <option value="">All shelves</option>
-                  {shelves.map(s => <option key={s} value={s}>📍 {s}</option>)}
+                  {shelves.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               )}
               <select value={sort} onChange={e => setSort(e.target.value)} className="border rounded px-2 py-2 text-sm">
@@ -160,7 +161,7 @@ export default function BooksPage() {
                 <option value="title">Title A-Z</option>
                 <option value="author">Author A-Z</option>
               </select>
-              <button onClick={() => setView(view === 'grid' ? 'list' : 'grid')} className="border rounded px-3 py-2 text-sm">{view === 'grid' ? '☰ List' : '▦ Covers'}</button>
+              <button onClick={() => setView(view === 'grid' ? 'list' : 'grid')} className="border rounded px-3 py-2 text-sm">{view === 'grid' ? <><Icon name="list" size={15} /> List</> : <><Icon name="grid" size={15} /> Covers</>}</button>
             </div>
           </div>
         )}
@@ -195,7 +196,7 @@ export default function BooksPage() {
                 {b.cover_url ? <img src={b.cover_url} alt="" className="w-10 h-14 object-cover rounded" /> : <div className="w-10 h-14 bg-gray-200 rounded" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-blue-900 truncate">{b.title}</p>
-                  <p className="text-xs text-gray-500 truncate">{b.author}{b.genre ? ` · ${b.genre}` : ''}{b.shelf_location ? ` · 📍 ${b.shelf_location}` : ''}</p>
+                  <p className="text-xs text-gray-500 truncate">{b.author}{b.genre ? ` · ${b.genre}` : ''}{b.shelf_location ? ` · ${b.shelf_location}` : ''}</p>
                 </div>
                 <span className={`w-3 h-3 rounded-full ${STATUS_BADGE[b.reading_status] || 'bg-blue-700'}`} />
               </button>
@@ -260,8 +261,8 @@ function BookCard({ book, onStatusChange, onNotesUpdate, onShelfUpdate, onReflec
           <h3 className="font-bold text-blue-900">{book.title}</h3>
           <p className="text-sm text-gray-600">{book.author || 'Unknown'}</p>
           {book.genre && <p className="text-xs text-gray-400 mt-1">Genre: {book.genre}</p>}
-          {book.shelf_location && <p className="text-xs text-gray-500 mt-1">📍 {book.shelf_location}</p>}
-          {book.lent_to && <p className="text-xs text-amber-700 mt-1">🤝 Lent to {book.lent_to}</p>}
+          {book.shelf_location && <p className="text-xs text-gray-500 mt-1"><Icon name="pin" size={12} /> {book.shelf_location}</p>}
+          {book.lent_to && <p className="text-xs text-amber-700 mt-1"><Icon name="handoff" size={12} /> Lent to {book.lent_to}</p>}
           
           {/* Status Dropdown */}
           <select
@@ -269,9 +270,9 @@ function BookCard({ book, onStatusChange, onNotesUpdate, onShelfUpdate, onReflec
             onChange={(e) => onStatusChange(book.id, e.target.value)}
             className="mt-2 text-xs border rounded px-2 py-1"
           >
-            <option value="queue">📚 Queue</option>
-            <option value="currently_reading">📖 Currently Reading</option>
-            <option value="finished">✅ Finished</option>
+            <option value="queue">Queue</option>
+            <option value="currently_reading">Currently reading</option>
+            <option value="finished">Finished</option>
           </select>
 
           {/* Shelf details */}
@@ -279,7 +280,7 @@ function BookCard({ book, onStatusChange, onNotesUpdate, onShelfUpdate, onReflec
             onClick={() => setShowShelf(!showShelf)}
             className="mt-2 text-xs text-blue-600 hover:text-blue-800 block"
           >
-            📍 Shelf details
+            <Icon name="pin" size={12} /> Shelf details
           </button>
 
           {showShelf && (
@@ -298,7 +299,7 @@ function BookCard({ book, onStatusChange, onNotesUpdate, onShelfUpdate, onReflec
             onClick={() => setShowNotes(!showNotes)}
             className="mt-2 text-xs text-blue-600 hover:text-blue-800 block"
           >
-            {book.notes ? "✏️ Edit Note" : "📝 Add Note"}
+            <><Icon name="note" size={12} /> {book.notes ? "Edit note" : "Add note"}</>
           </button>
 
           {showNotes && (

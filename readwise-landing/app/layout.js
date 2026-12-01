@@ -8,7 +8,11 @@ import Header from "../components/Header";
 const inter = Inter({ subsets: ["latin"] });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
+export const viewport = { themeColor: "#123524" };
+
 export const metadata = {
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "MyBookSelf", statusBarStyle: "black-translucent" },
   title: "MyBookSelf - Know the library you own",
   description:
     "Digitise your physical bookshelf, see what you own and what you have read, and finish the books you buy.",

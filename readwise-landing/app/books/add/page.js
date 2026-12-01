@@ -6,6 +6,7 @@ import axios from "axios";
 import Notification from "../../../components/Notification";
 import Link from "next/link";
 import CoverUpload from "../../../components/CoverUpload";
+import Icon from "../../../components/Icon";
 
 // Predefined genre list
 const genres = [
@@ -204,7 +205,7 @@ export default function AddBook() {
                 )}
 
                 <Link href="/books/scan" className="block mb-4 p-5 bg-blue-900 text-white rounded-xl shadow hover:bg-blue-800">
-                    <span className="text-lg font-semibold">📷 Scan barcodes</span>
+                    <span className="text-lg font-semibold"><Icon name="scan" size={20} /> Scan barcodes</span>
                     <span className="block text-sm text-blue-100 mt-1">Fastest for many books: scan a whole shelf with your phone camera, then save them all at once.</span>
                 </Link>
 
@@ -215,7 +216,7 @@ export default function AddBook() {
                             !manualEntry ? 'bg-blue-900 text-white' : 'bg-gray-200 text-gray-700'
                         }`}
                     >
-                        🔍 Search Books
+                        <Icon name="search" size={16} /> Search books
                     </button>
                     <button
                         onClick={() => setManualEntry(true)}
@@ -223,7 +224,7 @@ export default function AddBook() {
                             manualEntry ? 'bg-blue-900 text-white' : 'bg-gray-200 text-gray-700'
                         }`}
                     >
-                        📝 Manual Entry
+                        <Icon name="note" size={16} /> Manual entry
                     </button>
                 </div>
 

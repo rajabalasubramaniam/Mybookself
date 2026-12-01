@@ -1,12 +1,13 @@
 "use client";
 import { shelfHealth } from "../lib/nextBook";
+import Icon from "../components/Icon";
 
 export default function ShelfHealth({ books }) {
   const h = shelfHealth(books);
   return (
     <div className="bg-white rounded-xl shadow p-5">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-bold text-blue-900">🩺 Shelf Health</h2>
+        <h2 className="text-lg font-bold text-blue-900"><Icon name="pulse" className="mr-2 text-gold-600" />Shelf Health</h2>
         <span className="text-sm text-gray-500">{h.total} books owned</span>
       </div>
       <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">

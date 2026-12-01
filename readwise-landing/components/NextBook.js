@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { pickNextBooks } from "../lib/nextBook";
+import Icon from "../components/Icon";
 
 export default function NextBook({ books, onStart }) {
   const [skipped, setSkipped] = useState([]);
@@ -8,7 +9,7 @@ export default function NextBook({ books, onStart }) {
   if (books.some((b) => b.reading_status === "queue") === false) {
     return (
       <div className="bg-white rounded-xl shadow p-5">
-        <h2 className="text-lg font-bold text-blue-900">📖 Next Book</h2>
+        <h2 className="text-lg font-bold text-blue-900"><Icon name="bookOpen" className="mr-2 text-gold-600" />Next Book</h2>
         <p className="text-sm text-gray-600 mt-2">No unread books on your shelf. Add some books to get a pick.</p>
       </div>
     );
@@ -16,7 +17,7 @@ export default function NextBook({ books, onStart }) {
   if (picks.length === 0) {
     return (
       <div className="bg-white rounded-xl shadow p-5">
-        <h2 className="text-lg font-bold text-blue-900">📖 Next Book</h2>
+        <h2 className="text-lg font-bold text-blue-900"><Icon name="bookOpen" className="mr-2 text-gold-600" />Next Book</h2>
         <button onClick={() => setSkipped([])} className="text-sm text-blue-700 underline mt-2">Show picks again</button>
       </div>
     );
@@ -25,13 +26,13 @@ export default function NextBook({ books, onStart }) {
   const b = top.book;
   return (
     <div className="bg-white rounded-xl shadow p-5">
-      <h2 className="text-lg font-bold text-blue-900 mb-3">📖 Your next book</h2>
+      <h2 className="text-lg font-bold text-blue-900 mb-3"><Icon name="bookOpen" className="mr-2 text-gold-600" />Your next book</h2>
       <div className="flex gap-4">
         {b.cover_url ? <img src={b.cover_url} alt={b.title} className="w-24 h-36 object-cover rounded" /> : <div className="w-24 h-36 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-400">No cover</div>}
         <div className="flex-1">
           <h3 className="font-bold text-blue-900">{b.title}</h3>
           <p className="text-sm text-gray-600">{b.author || "Unknown"}</p>
-          {b.shelf_location && <p className="text-xs text-gray-500 mt-1">📍 {b.shelf_location}</p>}
+          {b.shelf_location && <p className="text-xs text-gray-500 mt-1"><Icon name="pin" size={13} /> {b.shelf_location}</p>}
           <ul className="mt-2 text-xs text-gray-600 list-disc ml-4">{top.reasons.slice(0, 3).map((r) => <li key={r}>{r}</li>)}</ul>
           <div className="flex gap-2 mt-3">
             {onStart && <button onClick={() => onStart(b.id, "currently_reading")} className="bg-blue-900 text-white text-sm px-3 py-1.5 rounded">Start reading</button>}
