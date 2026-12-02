@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { readerType } from '../../../lib/readerType'
 import FollowButton from '../../../components/FollowButton'
+import EnquiryButton from '../../../components/EnquiryButton'
 
 export default async function PublicProfilePage({ params }) {
   const cookieStore = cookies()
@@ -102,6 +103,7 @@ export default async function PublicProfilePage({ params }) {
               <span className="text-xs bg-forest-800 text-peach-200 px-3 py-1 rounded-full capitalize">{profile.role}</span>
               {type && <span className="text-xs bg-gold-400 text-forest-900 font-semibold px-3 py-1 rounded-full">{type.name}</span>}
             </div>
+            {profile.role === 'publisher' && <div className="mt-3"><EnquiryButton publisherId={profile.id} label="Contact publisher" /></div>}
             {profile.role === 'writer' && <div className="mt-3"><FollowButton writerId={profile.id} initialFollowers={followers} /></div>}
           </div>
         </div>
@@ -184,6 +186,7 @@ export default async function PublicProfilePage({ params }) {
                     {c.book.cover_url ? <img src={c.book.cover_url} alt={c.book.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-1 text-center text-[11px] text-forest-700">{c.book.title}</div>}
                   </div>
                   <p className="text-xs mt-1 text-forest-900 line-clamp-2">{c.book.title}</p>
+                  <div className="mt-1"><EnquiryButton publisherId={profile.id} bookId={c.book_id} bookTitle={c.book.title} label="Enquire" className="text-xs underline text-forest-800" /></div>
                   <p className="text-xs text-forest-700">{c.price ? `₹${c.price}` : ''} <span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? `${c.quantity} in stock` : 'Out of stock'}</span></p>
                 </div>
               ))}

@@ -86,7 +86,7 @@ export default function Header() {
                                 <Link href="/writer/dashboard" className="hover:text-blue-900"><Icon name="pen" size={16} /> Writer area</Link>
                             )}
                             {role === 'publisher' && (
-                                <Link href="/publisher/inventory" className="hover:text-blue-900"><Icon name="box" size={16} /> Inventory</Link>
+                                <Link href="/publisher/dashboard" className="hover:text-blue-900"><Icon name="box" size={16} /> Publisher area</Link>
                             )}
                             {profile?.is_admin && (
                                 <Link href="/admin" className="hover:text-blue-900">Admin</Link>
@@ -143,7 +143,7 @@ export default function Header() {
                             <Link href="/dashboard/statistics" className="block py-2">Insights</Link>
                             <Link href="/dashboard/recommendations" className="block py-2">Next Book</Link>
                             {role === 'writer' && <Link href="/writer/dashboard" className="block py-2"><Icon name="pen" size={16} /> Writer area</Link>}
-                            {role === 'publisher' && <Link href="/publisher/inventory" className="block py-2"><Icon name="box" size={16} /> Inventory</Link>}
+                            {role === 'publisher' && <Link href="/publisher/dashboard" className="block py-2"><Icon name="box" size={16} /> Publisher area</Link>}
                             {profile?.is_admin && <Link href="/admin" className="block py-2">Admin</Link>}
                             <hr className="my-2" />
                             <Link href={`/profile/${user.id}`} className="block py-2">My Profile</Link>
