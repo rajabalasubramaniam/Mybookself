@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { readerType } from '../../../lib/readerType'
+import FollowButton from '../../../components/FollowButton'
 
 export default async function PublicProfilePage({ params }) {
   const cookieStore = cookies()
@@ -61,10 +62,16 @@ export default async function PublicProfilePage({ params }) {
 
   // Writer books / publisher catalogue (approved accounts only, via public views)
   let writerBooks = []
+  let claimed = []
+  let followers = 0
   let catalog = []
   if (profile.role === 'writer') {
     const { data } = await supabase.from('public_writer_books').select('*').eq('writer_id', userId).order('created_at', { ascending: false })
     writerBooks = data || []
+    const { data: cb } = await supabase.rpc('public_claimed_books', { w: userId })
+    claimed = cb || []
+    const { data: fo } = await supabase.from('public_writer_followers').select('followers').eq('writer_id', userId).maybeSingle()
+    followers = fo?.followers || 0
   } else if (profile.role === 'publisher') {
     const { data } = await supabase.from('public_publisher_catalog').select('*').eq('publisher_id', userId).order('created_at', { ascending: false })
     const ids = (data || []).map((c) => c.book_id).filter(Boolean)
@@ -95,6 +102,7 @@ export default async function PublicProfilePage({ params }) {
               <span className="text-xs bg-forest-800 text-peach-200 px-3 py-1 rounded-full capitalize">{profile.role}</span>
               {type && <span className="text-xs bg-gold-400 text-forest-900 font-semibold px-3 py-1 rounded-full">{type.name}</span>}
             </div>
+            {profile.role === 'writer' && <div className="mt-3"><FollowButton writerId={profile.id} initialFollowers={followers} /></div>}
           </div>
         </div>
       </div>
@@ -149,6 +157,23 @@ export default async function PublicProfilePage({ params }) {
           </div>
         )}
 
+        {claimed.length > 0 && (
+          <div>
+            <h2 className="font-display text-2xl text-forest-900 mb-3">On readers' shelves</h2>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
+              {claimed.map((c, i) => (
+                <div key={i}>
+                  <div className="aspect-[2/3] rounded-md overflow-hidden bg-peach-200 shadow-[3px_3px_0_rgba(18,53,36,.18)]">
+                    {c.cover_url ? <img src={c.cover_url} alt={c.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-1 text-center text-[11px] text-forest-700">{c.title}</div>}
+                  </div>
+                  <p className="text-xs mt-1 text-forest-900 line-clamp-2">{c.title}</p>
+                  <p className="text-xs text-forest-700">{c.shelves} {c.shelves === 1 ? 'shelf' : 'shelves'}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {catalog.length > 0 && (
           <div>
             <h2 className="font-display text-2xl text-forest-900 mb-3">Catalogue</h2>
@@ -159,7 +184,7 @@ export default async function PublicProfilePage({ params }) {
                     {c.book.cover_url ? <img src={c.book.cover_url} alt={c.book.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-1 text-center text-[11px] text-forest-700">{c.book.title}</div>}
                   </div>
                   <p className="text-xs mt-1 text-forest-900 line-clamp-2">{c.book.title}</p>
-                  <p className="text-xs text-forest-700">{c.price ? `₹${c.price}` : ''} <span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? 'In stock' : 'Out of stock'}</span></p>
+                  <p className="text-xs text-forest-700">{c.price ? `₹${c.price}` : ''} <span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? `${c.quantity} in stock` : 'Out of stock'}</span></p>
                 </div>
               ))}
             </div>

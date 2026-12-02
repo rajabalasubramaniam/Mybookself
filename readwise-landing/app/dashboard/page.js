@@ -8,6 +8,7 @@ import Goals from './Goals';
 import NextBook from '../../components/NextBook';
 import ShelfHealth from '../../components/ShelfHealth';
 import ReadingStreak from '../../components/ReadingStreak';
+import FollowingStrip from '../../components/FollowingStrip';
 import Challenges from './Challenges';
 import Icon from "../../components/Icon";
 
@@ -99,6 +100,8 @@ export default function Dashboard() {
                         <ReadingStreak books={books} />
                     </div>
                 )}
+
+                <FollowingStrip />
 
                 {/* Quick Actions */}
                 <div className="grid md:grid-cols-2 gap-6">

@@ -83,7 +83,7 @@ export default function Header() {
                             </Link>
                             <NotificationBell />
                             {role === 'writer' && (
-                                <Link href="/writer/books" className="hover:text-blue-900"><Icon name="pen" size={16} /> My Books</Link>
+                                <Link href="/writer/dashboard" className="hover:text-blue-900"><Icon name="pen" size={16} /> Writer area</Link>
                             )}
                             {role === 'publisher' && (
                                 <Link href="/publisher/inventory" className="hover:text-blue-900"><Icon name="box" size={16} /> Inventory</Link>
@@ -142,7 +142,7 @@ export default function Header() {
                             <Link href="/books" className="block py-2">My Shelf</Link>
                             <Link href="/dashboard/statistics" className="block py-2">Insights</Link>
                             <Link href="/dashboard/recommendations" className="block py-2">Next Book</Link>
-                            {role === 'writer' && <Link href="/writer/books" className="block py-2"><Icon name="pen" size={16} /> My Books</Link>}
+                            {role === 'writer' && <Link href="/writer/dashboard" className="block py-2"><Icon name="pen" size={16} /> Writer area</Link>}
                             {role === 'publisher' && <Link href="/publisher/inventory" className="block py-2"><Icon name="box" size={16} /> Inventory</Link>}
                             {profile?.is_admin && <Link href="/admin" className="block py-2">Admin</Link>}
                             <hr className="my-2" />

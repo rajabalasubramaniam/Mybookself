@@ -36,7 +36,7 @@ export default async function BookPublicPage({ params }) {
 
   const [{ data: reviews }, { data: offers }] = await Promise.all([
     supabase.from('user_reviews').select('*').in('book_id', ids).eq('is_approved', true).order('created_at', { ascending: false }).limit(10),
-    supabase.from('public_publisher_catalog').select('id, publisher_id, price, in_stock').in('book_id', ids),
+    supabase.from('public_publisher_catalog').select('id, publisher_id, price, in_stock, quantity').in('book_id', ids),
   ])
   const list = reviews || []
   const avg = list.length ? (list.reduce((a, r) => a + (r.rating || 0), 0) / list.length).toFixed(1) : null
@@ -74,7 +74,7 @@ export default async function BookPublicPage({ params }) {
               {offers.map((o) => (
                 <Link key={o.id} href={`/profile/${o.publisher_id}`} className="flex justify-between bg-white rounded-xl border border-peach-200 p-4 hover:border-gold-400 transition">
                   <span className="font-medium text-forest-900">{pm[o.publisher_id]?.full_name || 'Publisher'}</span>
-                  <span className="text-forest-700">{o.price ? `₹${o.price}` : ''} <span className={o.in_stock ? 'text-forest-500' : 'text-red-600'}>{o.in_stock ? 'In stock' : 'Out of stock'}</span></span>
+                  <span className="text-forest-700">{o.price ? `₹${o.price}` : ''} <span className={o.in_stock ? 'text-forest-500' : 'text-red-600'}>{o.in_stock ? `${o.quantity ?? ''} in stock` : 'Out of stock'}</span></span>
                 </Link>
               ))}
             </div>

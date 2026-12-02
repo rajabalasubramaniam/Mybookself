@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "../../../lib/supabase/client";
 import Link from "next/link";
+import WriterNav from "../../../components/WriterNav";
 
 export default function WriterBooks() {
   const [books, setBooks] = useState([]);
@@ -40,6 +41,8 @@ export default function WriterBooks() {
           <Link href="/writer/books/new" className="bg-forest-900 text-peach-50 px-4 py-2 rounded-lg hover:bg-forest-800">Add a book</Link>
         </div>
       </div>
+
+      <WriterNav active="/writer/books" />
 
       {me && !me.is_approved && (
         <p className="mb-6 bg-gold-100 text-gold-800 rounded-lg p-3 text-sm">Your writer account is waiting for review. Your page and books become public once it is approved. <Link href="/profile/writer/edit" className="underline">Complete your profile</Link> to help us approve you faster.</p>
