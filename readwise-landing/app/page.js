@@ -30,8 +30,8 @@ export default async function Home() {
               </p>
               <div className="flex flex-wrap gap-3 mt-8">
                 <StartButton className="bg-gold-400 text-forest-900 px-7 py-3.5 rounded-lg font-semibold hover:bg-gold-300 transition" />
-                <Link href="#shelf-life" className="border border-peach-200/50 text-peach-100 px-7 py-3.5 rounded-lg font-semibold hover:bg-forest-800 transition">
-                  See how it works
+                <Link href="/demo" className="border border-peach-200/50 text-peach-100 px-7 py-3.5 rounded-lg font-semibold hover:bg-forest-800 transition">
+                  See a sample shelf
                 </Link>
               </div>
               <p className="text-sm text-peach-300 mt-5">Free while we grow. Your shelf is private unless you share it.</p>
