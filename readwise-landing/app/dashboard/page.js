@@ -37,6 +37,8 @@ export default function Dashboard() {
                     .select('*')
                     .eq('id', user.id)
                     .single();
+                if (profile?.role === 'publisher') { router.replace('/publisher/dashboard'); return; }
+                if (profile?.role === 'writer') { router.replace('/writer/dashboard'); return; }
                 setProfile(profile);
 
                 // Get books

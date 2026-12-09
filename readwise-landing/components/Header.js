@@ -56,6 +56,11 @@ export default function Header() {
     };
 
     const role = profile?.role || 'reader';
+    const isCreator = role === 'writer' || role === 'publisher';
+    const homeHref = role === 'publisher' ? '/publisher/dashboard' : role === 'writer' ? '/writer/dashboard' : '/dashboard';
+    const creatorLinks = role === 'publisher'
+        ? [['/publisher/dashboard', 'Dashboard'], ['/publisher/inventory', 'Catalogue'], ['/publisher/enquiries', 'Enquiries'], ['/publisher/events', 'Events']]
+        : [['/writer/dashboard', 'Dashboard'], ['/writer/books', 'My books'], ['/writer/events', 'Events']];
     const editHref = `/profile/${['writer', 'publisher'].includes(role) ? role : 'reader'}/edit`;
     const active = (href) => (pathname === href ? 'text-blue-900 font-semibold' : 'hover:text-blue-900');
 
@@ -66,7 +71,7 @@ export default function Header() {
             </Suspense>
 
             <div className="max-w-7xl mx-auto flex justify-between items-center p-4">
-                <Link href={user ? "/dashboard" : "/"} className="font-display text-2xl font-semibold text-forest-900">
+                <Link href={user ? homeHref : "/"} className="font-display text-2xl font-semibold text-forest-900">
                     MyBookSelf
                 </Link>
 
@@ -74,6 +79,10 @@ export default function Header() {
                 <nav className="hidden md:flex items-center space-x-6">
                     {user ? (
                         <>
+                            {isCreator ? (
+                                creatorLinks.map(([h, l]) => <Link key={h} href={h} className={active(h)}>{l}</Link>)
+                            ) : (
+                                <>
                             <Link href="/dashboard" className={active('/dashboard')}>Dashboard</Link>
                             <Link href="/books" className={active('/books')}>My Shelf</Link>
                             <Link href="/dashboard/statistics" className={active('/dashboard/statistics')}>Insights</Link>
@@ -81,13 +90,10 @@ export default function Header() {
                             <Link href="/books/add" className="bg-amber-500 text-white px-4 py-2 rounded-lg hover:bg-amber-600 font-medium">
                                 + Add Books
                             </Link>
+                                </>
+                            )}
                             <NotificationBell />
-                            {role === 'writer' && (
-                                <Link href="/writer/dashboard" className="hover:text-blue-900"><Icon name="pen" size={16} /> Writer area</Link>
-                            )}
-                            {role === 'publisher' && (
-                                <Link href="/publisher/dashboard" className="hover:text-blue-900"><Icon name="box" size={16} /> Publisher area</Link>
-                            )}
+                            {isCreator && user && <Link href={`/profile/${user.id}`} className="hover:text-blue-900">My public page</Link>}
                             {profile?.is_admin && (
                                 <Link href="/admin" className="hover:text-blue-900">Admin</Link>
                             )}
@@ -136,14 +142,21 @@ export default function Header() {
                 <div className="md:hidden bg-white px-4 pb-4 space-y-1 border-t">
                     {user ? (
                         <>
+                            {isCreator ? (
+                                <>
+                                    {creatorLinks.map(([h, l]) => <Link key={h} href={h} className="block py-2">{l}</Link>)}
+                                    <Link href={`/profile/${user.id}`} className="block py-2">My public page</Link>
+                                </>
+                            ) : (
+                                <>
                             <Link href="/books/add" className="block py-3 mt-2 bg-amber-500 text-white text-center rounded-lg font-medium">+ Add Books</Link>
                             <Link href="/books/scan" className="block py-2"><Icon name="scan" size={16} /> Scan barcodes</Link>
                             <Link href="/dashboard" className="block py-2">Dashboard</Link>
                             <Link href="/books" className="block py-2">My Shelf</Link>
                             <Link href="/dashboard/statistics" className="block py-2">Insights</Link>
                             <Link href="/dashboard/recommendations" className="block py-2">Next Book</Link>
-                            {role === 'writer' && <Link href="/writer/dashboard" className="block py-2"><Icon name="pen" size={16} /> Writer area</Link>}
-                            {role === 'publisher' && <Link href="/publisher/dashboard" className="block py-2"><Icon name="box" size={16} /> Publisher area</Link>}
+                                </>
+                            )}
                             {profile?.is_admin && <Link href="/admin" className="block py-2">Admin</Link>}
                             <hr className="my-2" />
                             <Link href={`/profile/${user.id}`} className="block py-2">My Profile</Link>

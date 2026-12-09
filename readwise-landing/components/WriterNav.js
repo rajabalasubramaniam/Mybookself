@@ -1,5 +1,5 @@
 import Link from "next/link";
-const TABS = [["/writer/dashboard", "Dashboard"], ["/writer/books", "My books"], ["/writer/claims", "Claim books"]];
+const TABS = [["/writer/dashboard", "Dashboard"], ["/writer/books", "My books"], ["/writer/claims", "Claim books"], ["/writer/events", "Events"], ["/profile/writer/edit", "My profile"]];
 export default function WriterNav({ active }) {
   return (
     <div className="flex gap-2 mb-6 flex-wrap">

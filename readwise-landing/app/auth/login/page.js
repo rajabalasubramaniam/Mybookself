@@ -24,7 +24,14 @@ function LoginForm() {
         if (error) {
             setError(error.message);
         } else {
-            router.push("/dashboard");
+            let dest = "/dashboard";
+            try {
+                const { data: { user } } = await supabase.auth.getUser();
+                const { data: pr } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+                if (pr?.role === "publisher") dest = "/publisher/dashboard";
+                else if (pr?.role === "writer") dest = "/writer/dashboard";
+            } catch (e) {}
+            router.push(dest);
             router.refresh();
         }
         setLoading(false);

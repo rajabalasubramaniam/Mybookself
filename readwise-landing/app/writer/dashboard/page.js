@@ -60,6 +60,12 @@ export default function WriterDashboard() {
         ))}
       </div>
 
+      <div className="flex flex-wrap gap-2 mb-8">
+        <Link href="/writer/books/new" className="bg-gold-400 text-forest-900 font-semibold px-4 py-2 rounded-lg hover:bg-gold-300">List a book</Link>
+        <Link href="/writer/claims" className="border border-forest-900 text-forest-900 px-4 py-2 rounded-lg hover:bg-peach-100">Claim a book</Link>
+        <Link href="/writer/events" className="border border-forest-900 text-forest-900 px-4 py-2 rounded-lg hover:bg-peach-100">Submit an event</Link>
+        <Link href={`/profile/${prof?.id}`} className="border border-forest-900 text-forest-900 px-4 py-2 rounded-lg hover:bg-peach-100">View my public page</Link>
+      </div>
       <h2 className="font-display text-2xl text-forest-900 mb-3">Your books on readers' shelves</h2>
       {claimed.length === 0 ? (
         <div className="bg-white rounded-2xl border border-peach-200 p-8 text-center">
