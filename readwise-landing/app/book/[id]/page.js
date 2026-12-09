@@ -36,9 +36,15 @@ export default async function BookPublicPage({ params }) {
 
   const [{ data: reviews }, { data: offers }] = await Promise.all([
     supabase.from('user_reviews').select('*').in('book_id', ids).eq('is_approved', true).order('created_at', { ascending: false }).limit(10),
-    book.isbn ? supabase.from('public_publisher_titles').select('id, publisher_id, price, in_stock, quantity').eq('isbn', book.isbn) : Promise.resolve({ data: [] }),
+    book.isbn ? supabase.from('public_publisher_titles').select('id, publisher_id, price, offer_price, offer_ends, in_stock, quantity').eq('isbn', book.isbn) : Promise.resolve({ data: [] }),
   ])
   const list = reviews || []
+  const { data: { user: viewer } } = await supabase.auth.getUser()
+  let viewerRole = null
+  if (viewer) { const { data: vp } = await supabase.from('profiles').select('role').eq('id', viewer.id).maybeSingle(); viewerRole = vp?.role }
+  const showOffers = viewerRole !== 'publisher'
+  const priceOf = (o) => (o.offer_price != null ? Number(o.offer_price) : o.price != null ? Number(o.price) : Infinity)
+  const sortedOffers = [...(offers || [])].sort((a, b) => (b.in_stock - a.in_stock) || (priceOf(a) - priceOf(b)))
   const { data: replies } = list.length ? await supabase.from('review_replies').select('review_id, body, responder_id').in('review_id', list.map((r) => r.id)) : { data: [] }
   const avg = list.length ? (list.reduce((a, r) => a + (r.rating || 0), 0) / list.length).toFixed(1) : null
 
@@ -68,14 +74,15 @@ export default async function BookPublicPage({ params }) {
           </div>
         </div>
 
-        {(offers || []).length > 0 && (
+        {showOffers && sortedOffers.length > 0 && (
           <section className="mt-10">
-            <h2 className="font-display text-2xl text-forest-900 mb-3">Available from publishers</h2>
+            <h2 className="font-display text-2xl text-forest-900 mb-3">Where to buy</h2>
+            <p className="text-sm text-forest-600 mb-3">Prices set by each publisher, cheapest first.</p>
             <div className="space-y-2">
-              {offers.map((o) => (
+              {sortedOffers.map((o, i) => (
                 <Link key={o.id} href={`/profile/${o.publisher_id}`} className="flex justify-between bg-white rounded-xl border border-peach-200 p-4 hover:border-gold-400 transition">
-                  <span className="font-medium text-forest-900">{pm[o.publisher_id]?.full_name || 'Publisher'}</span>
-                  <span className="text-forest-700">{o.price ? `₹${o.price}` : ''} <span className={o.in_stock ? 'text-forest-500' : 'text-red-600'}>{o.in_stock ? `${o.quantity ?? ''} in stock` : 'Out of stock'}</span></span>
+                  <span className="font-medium text-forest-900">{pm[o.publisher_id]?.full_name || 'Publisher'}{i === 0 && o.in_stock && sortedOffers.length > 1 && <span className="ml-2 text-xs bg-gold-400 text-forest-900 px-2 py-0.5 rounded-full">Lowest price</span>}</span>
+                  <span className="text-forest-700">{o.offer_price != null ? <><span className="font-semibold text-gold-700">₹{o.offer_price}</span> <span className="line-through text-forest-500">{o.price ? `₹${o.price}` : ''}</span></> : (o.price ? `₹${o.price}` : '')} <span className={o.in_stock ? 'text-forest-500' : 'text-red-600'}>{o.in_stock ? `${o.quantity ?? ''} in stock` : 'Out of stock'}</span></span>
                 </Link>
               ))}
             </div>

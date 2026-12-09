@@ -8,7 +8,7 @@ import CoverUpload from "./CoverUpload";
 export const TAGS = [["regular", "Regular"], ["new_release", "New release"], ["old_stock", "Old stock"], ["rare", "Rare book"], ["preorder", "Pre-booking"], ["offer", "Offer"]];
 
 export default function TitleForm({ initial, onSave, saving, submitLabel = "Save" }) {
-  const [f, setF] = useState({ title: "", author: "", isbn: "", genre: "", description: "", cover_url: "", price: "", quantity: "", tag: "regular", ...initial });
+  const [f, setF] = useState({ title: "", author: "", isbn: "", genre: "", description: "", cover_url: "", price: "", quantity: "", tag: "regular", offer_price: "", offer_ends: "", ...initial });
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
@@ -36,7 +36,7 @@ export default function TitleForm({ initial, onSave, saving, submitLabel = "Save
   };
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSave({ ...f, price: f.price === "" ? null : parseFloat(f.price), quantity: parseInt(f.quantity) || 0, isbn: f.isbn.replace(/[^0-9Xx]/g, "") || null, title: f.title.trim(), author: f.author.trim() || null, genre: f.genre || null, description: f.description.trim() || null, cover_url: f.cover_url || null }); }} className="space-y-4">
+    <form onSubmit={(e) => { e.preventDefault(); onSave({ ...f, price: f.price === "" ? null : parseFloat(f.price), quantity: parseInt(f.quantity) || 0, isbn: f.isbn.replace(/[^0-9Xx]/g, "") || null, title: f.title.trim(), author: f.author.trim() || null, genre: f.genre || null, description: f.description.trim() || null, cover_url: f.cover_url || null, offer_price: f.offer_price === "" || f.offer_price == null ? null : parseFloat(f.offer_price), offer_ends: f.offer_price === "" || f.offer_price == null ? null : (f.offer_ends || null) }); }} className="space-y-4">
       <div>
         <label className="block text-gray-700 mb-2">ISBN (optional)</label>
         <div className="flex gap-2 flex-wrap">
@@ -55,6 +55,10 @@ export default function TitleForm({ initial, onSave, saving, submitLabel = "Save
           <select value={f.tag} onChange={(e) => set("tag", e.target.value)} className={input}>{TAGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
         <div><label className="block text-gray-700 mb-2">Price (₹)</label><input type="number" min="0" step="0.01" value={f.price ?? ""} onChange={(e) => set("price", e.target.value)} className={input} /></div>
         <div><label className="block text-gray-700 mb-2">Copies in stock</label><input type="number" min="0" value={f.quantity} onChange={(e) => set("quantity", e.target.value)} className={input} /></div>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div><label className="block text-gray-700 mb-2">Offer price (₹, optional)</label><input type="number" min="0" step="0.01" value={f.offer_price ?? ""} onChange={(e) => set("offer_price", e.target.value)} className={input} placeholder="Leave empty for no offer" /></div>
+        <div><label className="block text-gray-700 mb-2">Offer ends on</label><input type="date" value={f.offer_ends || ""} onChange={(e) => set("offer_ends", e.target.value)} className={input} disabled={f.offer_price === "" || f.offer_price == null} /></div>
       </div>
       <div><label className="block text-gray-700 mb-2">About the book</label><textarea rows="3" value={f.description || ""} onChange={(e) => set("description", e.target.value)} className={input} /></div>
       <CoverUpload id="title-cover" value={f.cover_url} onChange={(url) => set("cover_url", url)} />

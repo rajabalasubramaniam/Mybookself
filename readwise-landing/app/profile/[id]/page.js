@@ -66,6 +66,7 @@ export default async function PublicProfilePage({ params }) {
   let claimed = []
   let followers = 0
   let catalog = []
+  let pubEvents = []
   if (profile.role === 'writer') {
     const { data } = await supabase.from('public_writer_books').select('*').eq('writer_id', userId).order('created_at', { ascending: false })
     writerBooks = data || []
@@ -75,7 +76,11 @@ export default async function PublicProfilePage({ params }) {
     followers = fo?.followers || 0
   } else if (profile.role === 'publisher') {
     const { data } = await supabase.from('public_publisher_titles').select('*').eq('publisher_id', userId).order('created_at', { ascending: false })
-    catalog = (data || []).map((c) => ({ ...c, book: { title: c.title, author: c.author, cover_url: c.cover_url } }))
+    const { data: sh } = await supabase.rpc('public_title_shelves', { pid: userId })
+    const shelfMap = Object.fromEntries((sh || []).map((x) => [x.title_id, x.shelves]))
+    catalog = (data || []).map((c) => ({ ...c, shelves: shelfMap[c.id] || 0, book: { title: c.title, author: c.author, cover_url: c.cover_url } }))
+    const { data: ev } = await supabase.from('events').select('id, title, start_date, location, is_virtual, image_url').eq('created_by', userId).eq('is_published', true).gte('start_date', new Date().toISOString()).order('start_date', { ascending: true }).limit(10)
+    pubEvents = ev || []
   }
 
   const finished = library.filter((b) => b.reading_status === 'finished').length
@@ -173,23 +178,66 @@ export default async function PublicProfilePage({ params }) {
           </div>
         )}
 
-        {catalog.length > 0 && (
+        {pubEvents.length > 0 && (
           <div>
-            <h2 className="font-display text-2xl text-forest-900 mb-3">Catalogue</h2>
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-              {catalog.map((c) => (
-                <div key={c.id}>
-                  <div className="aspect-[2/3] rounded-md overflow-hidden bg-peach-200 shadow-[3px_3px_0_rgba(18,53,36,.18)]">
-                    {c.book.cover_url ? <img src={c.book.cover_url} alt={c.book.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-1 text-center text-[11px] text-forest-700">{c.book.title}</div>}
-                  </div>
-                  <p className="text-xs mt-1 text-forest-900 line-clamp-2">{c.book.title}</p>
-                  <div className="mt-1"><EnquiryButton publisherId={profile.id} bookId={c.id} bookTitle={c.title} label="Enquire" className="text-xs underline text-forest-800" /></div>
-                  <p className="text-xs text-forest-700">{c.price ? `₹${c.price}` : ''} <span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? `${c.quantity} in stock` : 'Out of stock'}</span>{c.tag && c.tag !== 'regular' && <span className="ml-1 text-gold-700">{({new_release:'New',old_stock:'Old stock',rare:'Rare',preorder:'Pre-book',offer:'Offer'})[c.tag]}</span>}</p>
-                </div>
-              ))}
+            <h2 className="font-display text-2xl text-forest-900 mb-3">Upcoming events</h2>
+            <div className="flex gap-3 overflow-x-auto snap-x pb-2">
+              {pubEvents.map((e) => {
+                const d = new Date(e.start_date)
+                return (
+                  <Link key={e.id} href={`/events/${e.id}`} className="snap-start shrink-0 w-64 bg-white rounded-2xl border border-peach-200 overflow-hidden hover:border-gold-400 transition">
+                    {e.image_url && <img src={e.image_url} alt="" className="w-full h-28 object-cover" loading="lazy" />}
+                    <div className="p-3">
+                      <p className="text-xs text-gold-700 font-semibold">{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                      <p className="font-semibold text-forest-900 line-clamp-2">{e.title}</p>
+                      <p className="text-xs text-forest-700">{e.is_virtual ? 'Online' : e.location || 'Venue to be announced'}</p>
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           </div>
         )}
+
+        {catalog.length > 0 && (() => {
+          const sections = [
+            ['Offers', catalog.filter((c) => c.offer_price != null || c.tag === 'offer')],
+            ['New releases', catalog.filter((c) => c.tag === 'new_release')],
+            ['Rare books', catalog.filter((c) => c.tag === 'rare')],
+            ['Old stock', catalog.filter((c) => c.tag === 'old_stock')],
+            ['Pre-booking', catalog.filter((c) => c.tag === 'preorder')],
+          ].filter(([, l]) => l.length > 0)
+          const Card = ({ c }) => (
+            <div key={c.id}>
+              <div className="aspect-[2/3] rounded-md overflow-hidden bg-peach-200 shadow-[3px_3px_0_rgba(18,53,36,.18)]">
+                {c.book.cover_url ? <img src={c.book.cover_url} alt={c.book.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-1 text-center text-[11px] text-forest-700">{c.book.title}</div>}
+              </div>
+              <p className="text-xs mt-1 text-forest-900 line-clamp-2">{c.book.title}</p>
+              <p className="text-xs text-forest-700">
+                {c.offer_price != null ? <><span className="font-semibold text-gold-700">₹{c.offer_price}</span> <span className="line-through text-forest-500">{c.price ? `₹${c.price}` : ''}</span></> : (c.price ? `₹${c.price}` : '')}
+              </p>
+              {c.offer_price != null && c.offer_ends && <p className="text-[11px] text-gold-700">Offer until {new Date(c.offer_ends).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>}
+              <p className="text-xs"><span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? `${c.quantity} in stock` : 'Out of stock'}</span></p>
+              {c.shelves > 0 && <p className="text-[11px] text-forest-600">On {c.shelves} reader {c.shelves === 1 ? 'shelf' : 'shelves'}</p>}
+              <div className="mt-1"><EnquiryButton publisherId={profile.id} bookId={c.id} bookTitle={c.title} label="Enquire" className="text-xs underline text-forest-800" /></div>
+            </div>
+          )
+          const grid = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4'
+          return (
+            <>
+              {sections.map(([name, list]) => (
+                <div key={name}>
+                  <h2 className="font-display text-2xl text-forest-900 mb-3">{name}</h2>
+                  <div className={grid}>{list.map((c) => <Card key={c.id} c={c} />)}</div>
+                </div>
+              ))}
+              <div>
+                <h2 className="font-display text-2xl text-forest-900 mb-3">Full catalogue</h2>
+                <div className={grid}>{catalog.map((c) => <Card key={c.id} c={c} />)}</div>
+              </div>
+            </>
+          )
+        })()}
 
         {profile.role === 'reader' && !profile.library_public && (
           <div className="bg-white rounded-2xl border border-peach-200 p-6 text-forest-700">

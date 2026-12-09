@@ -30,7 +30,7 @@ export default function EditTitle({ params }) {
       <Link href="/publisher/inventory" className="text-forest-700 hover:underline">← Catalogue</Link>
       <h1 className="font-display text-3xl text-forest-900 my-4">Edit title</h1>
       {err && <p className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">{err}</p>}
-      <TitleForm initial={{ ...item, price: item.price ?? "", quantity: item.quantity ?? 0, isbn: item.isbn || "", genre: item.genre || "", description: item.description || "", cover_url: item.cover_url || "" }} onSave={save} saving={saving} />
+      <TitleForm initial={{ ...item, price: item.price ?? "", quantity: item.quantity ?? 0, isbn: item.isbn || "", genre: item.genre || "", description: item.description || "", cover_url: item.cover_url || "", offer_price: item.offer_price ?? "", offer_ends: item.offer_ends || "" }} onSave={save} saving={saving} />
     </div>
   );
 }
