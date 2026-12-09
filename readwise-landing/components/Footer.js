@@ -1,5 +1,8 @@
 "use client";
+import { usePathname } from "next/navigation";
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
   return (
     <footer className="py-12 bg-forest-900 text-peach-100 text-center">
       <h3 className="font-display text-2xl text-gold-300">MyBookSelf</h3>
@@ -17,6 +20,7 @@ export default function Footer() {
         <span className="mx-3 text-forest-400">|</span>
         <a href="/terms" className="text-peach-200 hover:text-white underline">Terms</a>
       </p>
+      <p className="mt-4 text-sm"><a href="mailto:mybookselfinfo@gmail.com" className="text-gold-300 hover:text-white underline">mybookselfinfo@gmail.com</a></p>
       <p className="mt-4 text-forest-300 text-sm">© {new Date().getFullYear()} MyBookSelf. All rights reserved.</p>
     </footer>
   );

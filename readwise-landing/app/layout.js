@@ -1,3 +1,4 @@
+import Footer from "../components/Footer";
 import "./../styles/globals.css";
 import { Inter, Fraunces } from "next/font/google";
 import GoogleAnalytics from "./components/GoogleAnalytics";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }) {
 		<Header />
 		<Breadcrumbs />
 		  {children}
+		<Footer />
 		</Suspense>  
 		<GoogleAnalytics />
       </body>

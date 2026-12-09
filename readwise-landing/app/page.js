@@ -1,5 +1,4 @@
 import StartButton from "../components/StartButton";
-import Footer from "../components/Footer";
 import { getHomepageData } from "../lib/homepage";
 import TrendingCarousel from "../components/homepage/TrendingCarousel";
 import EventsList from "../components/homepage/EventsList";
@@ -131,7 +130,6 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }
