@@ -46,23 +46,20 @@ export default function BulkUpload() {
   const importAll = async () => {
     setBusy(true);
     const { data: { user } } = await supabase.auth.getUser();
-    const { data: existing } = await supabase.from("publisher_inventory").select("book_id").eq("publisher_id", user.id);
-    const have = new Set((existing || []).map((x) => x.book_id));
+    const { data: own } = await supabase.from("publisher_titles").select("isbn, title, author").eq("publisher_id", user.id);
+    const isbnSet = new Set((own || []).map((x) => x.isbn).filter(Boolean));
+    const nameSet = new Set((own || []).map((x) => `${(x.title || "").toLowerCase()}|${(x.author || "").toLowerCase()}`));
     let added = 0, skipped = 0, failed = 0;
+    const toAdd = [];
     for (const it of items) {
-      try {
-        let bookId = null;
-        if (it.isbn) { const { data } = await supabase.from("public_books").select("id").eq("isbn", it.isbn).limit(1); bookId = data?.[0]?.id || null; }
-        if (!bookId) { const { data } = await supabase.from("public_books").select("id").ilike("title", it.title).ilike("author", it.author || "%").limit(1); bookId = data?.[0]?.id || null; }
-        if (!bookId) {
-          const { data: nb, error: e1 } = await supabase.from("books").insert({ title: it.title, author: it.author || null, isbn: it.isbn || null, user_id: user.id, status: "unread", reading_status: "queue" }).select("id").single();
-          if (e1) { failed++; continue; }
-          bookId = nb.id;
-        }
-        if (have.has(bookId)) { skipped++; continue; }
-        const { error: e2 } = await supabase.from("publisher_inventory").insert({ publisher_id: user.id, book_id: bookId, quantity: it.quantity, price: it.price });
-        if (e2) failed++; else { added++; have.add(bookId); }
-      } catch (err) { failed++; }
+      const key = `${it.title.toLowerCase()}|${(it.author || "").toLowerCase()}`;
+      if ((it.isbn && isbnSet.has(it.isbn)) || (!it.isbn && nameSet.has(key))) { skipped++; continue; }
+      if (it.isbn) isbnSet.add(it.isbn); else nameSet.add(key);
+      toAdd.push({ publisher_id: user.id, title: it.title, author: it.author || null, isbn: it.isbn || null, price: it.price, quantity: it.quantity });
+    }
+    for (let i = 0; i < toAdd.length; i += 50) {
+      const { error } = await supabase.from("publisher_titles").insert(toAdd.slice(i, i + 50));
+      if (error) failed += toAdd.slice(i, i + 50).length; else added += toAdd.slice(i, i + 50).length;
     }
     setBusy(false); setReport({ added, skipped, failed }); setItems([]);
   };
@@ -71,14 +68,14 @@ export default function BulkUpload() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       <h1 className="font-display text-3xl text-forest-900 mb-5">Bulk upload</h1>
       <PublisherNav active="/publisher/upload" />
-      <p className="text-forest-700 mb-3">Add many titles at once from a CSV file (save your spreadsheet as CSV). Columns: <b>title, author, isbn, price, quantity</b>. Up to 200 rows at a time. Titles already in your catalogue are skipped.</p>
+      <p className="text-forest-700 mb-3" dangerouslySetInnerHTML={{ __html: "Add many titles at once from a CSV file (save your spreadsheet as CSV). Columns: <b>title, author, isbn, price, quantity</b>. Up to 200 rows at a time. Titles already in <b>your own</b> catalogue are skipped. After the upload, covers can be fetched by ISBN or uploaded one by one from the Catalogue page." }} />
       <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`} download="catalogue_template.csv" className="text-forest-800 underline text-sm">Download a template</a>
       <div className="mt-4">
         <label htmlFor="csv" className="inline-block cursor-pointer bg-forest-900 text-peach-50 px-5 py-2.5 rounded-lg hover:bg-forest-800">Choose CSV file</label>
         <input id="csv" type="file" accept=".csv,text/csv" onChange={onFile} className="sr-only" />
       </div>
       {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
-      {report && <p className="mt-4 bg-forest-100 text-forest-900 rounded-lg p-3">Done: {report.added} added, {report.skipped} already in your catalogue, {report.failed} could not be added.</p>}
+      {report && <p className="mt-4 bg-forest-100 text-forest-900 rounded-lg p-3">Done: {report.added} added, {report.skipped} already in your catalogue (your own, not other users'), {report.failed} could not be added. <a href="/publisher/inventory" className="underline">Open the catalogue</a> to add covers.</p>}
       {items.length > 0 && (
         <div className="mt-6">
           <p className="mb-2 text-forest-900 font-medium">{items.length} rows ready. Check them, then import.</p>

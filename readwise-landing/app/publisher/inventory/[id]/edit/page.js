@@ -1,140 +1,36 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "../../../../../lib/supabase/client";
+import TitleForm from "../../../../../components/TitleForm";
+import PublisherNav from "../../../../../components/PublisherNav";
 
-export default function EditInventoryItem({ params }) {
-  const [books, setBooks] = useState([]);
-  const [bookId, setBookId] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [price, setPrice] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+export default function EditTitle({ params }) {
   const router = useRouter();
   const supabase = createClient();
-
+  const [item, setItem] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState("");
   useEffect(() => {
-    Promise.all([fetchBooks(), fetchItem()]);
+    supabase.from("publisher_titles").select("*").eq("id", params.id).maybeSingle().then(({ data }) => setItem(data || false));
   }, []);
-
-  const fetchBooks = async () => {
-    const { data } = await supabase
-      .from('public_books')
-      .select('id, title, author')
-      .order('title');
-    setBooks(data || []);
-  };
-
-  const fetchItem = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { data, error } = await supabase
-      .from('publisher_inventory')
-      .select('*')
-      .eq('id', params.id)
-      .eq('publisher_id', user.id)
-      .single();
-
-    if (error || !data) {
-      router.push('/publisher/inventory');
-      return;
-    }
-
-    setBookId(data.book_id);
-    setQuantity(data.quantity.toString());
-    setPrice(data.price ? data.price.toString() : '');
-    setLoading(false);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { error } = await supabase
-      .from('publisher_inventory')
-      .update({
-        book_id: bookId,
-        quantity: parseInt(quantity),
-        price: price ? parseFloat(price) : null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', params.id)
-      .eq('publisher_id', user.id);
-
+  const save = async (v) => {
+    setSaving(true); setErr("");
+    const { error } = await supabase.from("publisher_titles").update({ ...v, updated_at: new Date().toISOString() }).eq("id", params.id);
     setSaving(false);
-    if (error) {
-      alert('Error updating item');
-    } else {
-      router.push('/publisher/inventory');
-    }
+    if (error) setErr(error.code === "23505" ? "Another title in your catalogue has this ISBN." : error.message);
+    else router.push("/publisher/inventory");
   };
-
-  if (loading) return <div className="p-6">Loading...</div>;
-
+  if (item === null) return <div className="p-6">Loading...</div>;
+  if (item === false) return <div className="p-6">Title not found.</div>;
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Edit Inventory Item</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block mb-1">Select Book</label>
-          <select
-            value={bookId}
-            onChange={(e) => setBookId(e.target.value)}
-            className="w-full border p-2 rounded"
-            required
-          >
-            <option value="">Choose a book</option>
-            {books.map((book) => (
-              <option key={book.id} value={book.id}>
-                {book.title} by {book.author}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block mb-1">Quantity</label>
-          <input
-            type="number"
-            min="0"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            className="w-full border p-2 rounded"
-            required
-          />
-        </div>
-        <div>
-          <label className="block mb-1">Price (₹)</label>
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className="w-full border p-2 rounded"
-            required
-          />
-        </div>
-        <div className="flex gap-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="bg-blue-900 text-white px-4 py-2 rounded"
-          >
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
-          <Link
-            href="/publisher/inventory"
-            className="bg-gray-500 text-white px-4 py-2 rounded"
-          >
-            Cancel
-          </Link>
-        </div>
-      </form>
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <PublisherNav active="/publisher/inventory" />
+      <Link href="/publisher/inventory" className="text-forest-700 hover:underline">← Catalogue</Link>
+      <h1 className="font-display text-3xl text-forest-900 my-4">Edit title</h1>
+      {err && <p className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">{err}</p>}
+      <TitleForm initial={{ ...item, price: item.price ?? "", quantity: item.quantity ?? 0, isbn: item.isbn || "", genre: item.genre || "", description: item.description || "", cover_url: item.cover_url || "" }} onSave={save} saving={saving} />
     </div>
   );
 }

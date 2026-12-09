@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../../lib/supabase/client";
 import WriterNav from "../../../components/WriterNav";
+import ReviewInbox from "../../../components/ReviewInbox";
 
 export default function WriterDashboard() {
   const supabase = createClient();
@@ -81,19 +82,7 @@ export default function WriterDashboard() {
       )}
 
       <h2 className="font-display text-2xl text-forest-900 mb-3">Reader reviews</h2>
-      {reviews.length === 0 ? (
-        <p className="bg-white rounded-2xl border border-peach-200 p-6 text-forest-700">No reviews on your claimed books yet.</p>
-      ) : (
-        <div className="space-y-3">
-          {reviews.map((r) => (
-            <article key={r.id} className="bg-white rounded-xl border border-peach-200 p-4">
-              <p className="text-sm font-medium text-forest-900">{r.title} <span className="text-gold-500 ml-2" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}</span></p>
-              <p className="text-forest-800 mt-1">{r.review_text}</p>
-              <p className="text-xs text-forest-600 mt-1">{new Date(r.created_at).toLocaleDateString("en-IN")}</p>
-            </article>
-          ))}
-        </div>
-      )}
+      <ReviewInbox isbns={[...new Set(claimed.map((c) => c.isbn).filter(Boolean))]} />
     </div>
   );
 }

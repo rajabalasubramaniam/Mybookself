@@ -74,14 +74,8 @@ export default async function PublicProfilePage({ params }) {
     const { data: fo } = await supabase.from('public_writer_followers').select('followers').eq('writer_id', userId).maybeSingle()
     followers = fo?.followers || 0
   } else if (profile.role === 'publisher') {
-    const { data } = await supabase.from('public_publisher_catalog').select('*').eq('publisher_id', userId).order('created_at', { ascending: false })
-    const ids = (data || []).map((c) => c.book_id).filter(Boolean)
-    let bm = {}
-    if (ids.length) {
-      const { data: bs } = await supabase.from('public_books').select('id, title, author, cover_url').in('id', ids)
-      bm = Object.fromEntries((bs || []).map((b) => [b.id, b]))
-    }
-    catalog = (data || []).map((c) => ({ ...c, book: bm[c.book_id] || {} }))
+    const { data } = await supabase.from('public_publisher_titles').select('*').eq('publisher_id', userId).order('created_at', { ascending: false })
+    catalog = (data || []).map((c) => ({ ...c, book: { title: c.title, author: c.author, cover_url: c.cover_url } }))
   }
 
   const finished = library.filter((b) => b.reading_status === 'finished').length
@@ -95,7 +89,7 @@ export default async function PublicProfilePage({ params }) {
       {/* Banner */}
       <div className="bg-forest-900 text-peach-100">
         <div className="max-w-4xl mx-auto px-4 py-10 flex items-center gap-5">
-          <div className="w-20 h-20 rounded-full bg-gold-400 text-forest-900 font-display text-4xl flex items-center justify-center shrink-0">{initial}</div>
+          {roleData?.logo_url ? <img src={roleData.logo_url} alt="" className="w-20 h-20 rounded-full object-cover shrink-0 border-2 border-gold-400" /> : <div className="w-20 h-20 rounded-full bg-gold-400 text-forest-900 font-display text-4xl flex items-center justify-center shrink-0">{initial}</div>}
           <div className="min-w-0">
             <h1 className="font-display text-3xl md:text-4xl text-peach-50 truncate">{profile.full_name}</h1>
             <p className="text-peach-200">@{profile.username}</p>
@@ -138,6 +132,9 @@ export default async function PublicProfilePage({ params }) {
             {roleData.website && <p className="mt-2">Website: <a href={roleData.website} target="_blank" rel="noopener noreferrer" className="text-gold-700 hover:underline">{roleData.website}</a></p>}
             {roleData.address && <p className="mt-1">{roleData.address}</p>}
             {roleData.contact_email && <p className="mt-1">{roleData.contact_email}</p>}
+            {roleData.founded_year && <p className="mt-1 text-forest-700">Founded {roleData.founded_year}</p>}
+            {roleData.history && <><h3 className="font-semibold text-forest-900 mt-5 mb-1">Our history</h3><p className="text-forest-900 whitespace-pre-wrap leading-relaxed">{roleData.history}</p></>}
+            {roleData.achievements && <><h3 className="font-semibold text-forest-900 mt-5 mb-1">Achievements</h3><ul className="list-disc ml-5 text-forest-900">{roleData.achievements.split('\n').filter(Boolean).map((a, i) => <li key={i}>{a}</li>)}</ul></>}
           </div>
         )}
 
@@ -186,8 +183,8 @@ export default async function PublicProfilePage({ params }) {
                     {c.book.cover_url ? <img src={c.book.cover_url} alt={c.book.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full flex items-center justify-center p-1 text-center text-[11px] text-forest-700">{c.book.title}</div>}
                   </div>
                   <p className="text-xs mt-1 text-forest-900 line-clamp-2">{c.book.title}</p>
-                  <div className="mt-1"><EnquiryButton publisherId={profile.id} bookId={c.book_id} bookTitle={c.book.title} label="Enquire" className="text-xs underline text-forest-800" /></div>
-                  <p className="text-xs text-forest-700">{c.price ? `₹${c.price}` : ''} <span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? `${c.quantity} in stock` : 'Out of stock'}</span></p>
+                  <div className="mt-1"><EnquiryButton publisherId={profile.id} bookId={c.id} bookTitle={c.title} label="Enquire" className="text-xs underline text-forest-800" /></div>
+                  <p className="text-xs text-forest-700">{c.price ? `₹${c.price}` : ''} <span className={c.in_stock ? 'text-forest-500' : 'text-red-600'}>{c.in_stock ? `${c.quantity} in stock` : 'Out of stock'}</span>{c.tag && c.tag !== 'regular' && <span className="ml-1 text-gold-700">{({new_release:'New',old_stock:'Old stock',rare:'Rare',preorder:'Pre-book',offer:'Offer'})[c.tag]}</span>}</p>
                 </div>
               ))}
             </div>

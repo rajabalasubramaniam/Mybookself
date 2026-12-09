@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "../../../../lib/supabase/client";
+import ImageUpload from "../../../../components/ImageUpload";
 
 export default function PublisherEditProfile() {
     const [loading, setLoading] = useState(true);
@@ -14,6 +15,10 @@ export default function PublisherEditProfile() {
     const [website, setWebsite] = useState("");
     const [address, setAddress] = useState("");
     const [contactEmail, setContactEmail] = useState("");
+    const [logoUrl, setLogoUrl] = useState("");
+    const [history, setHistory] = useState("");
+    const [achievements, setAchievements] = useState("");
+    const [foundedYear, setFoundedYear] = useState("");
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
     const router = useRouter();
@@ -48,6 +53,10 @@ export default function PublisherEditProfile() {
                 setWebsite(publisher?.website || '');
                 setAddress(publisher?.address || '');
                 setContactEmail(publisher?.contact_email || '');
+                setLogoUrl(publisher?.logo_url || '');
+                setHistory(publisher?.history || '');
+                setAchievements(publisher?.achievements || '');
+                setFoundedYear(publisher?.founded_year ? String(publisher.founded_year) : '');
             } catch (err) {
                 setError(err.message);
             } finally {
@@ -84,12 +93,16 @@ export default function PublisherEditProfile() {
                     website,
                     address,
                     contact_email: contactEmail,
+                    logo_url: logoUrl || null,
+                    history: history || null,
+                    achievements: achievements || null,
+                    founded_year: foundedYear ? parseInt(foundedYear) : null,
                 }, { onConflict: 'id' });
 
             if (publisherError) throw publisherError;
 
             setSuccess(true);
-            setTimeout(() => router.push('/dashboard'), 1500);
+            setTimeout(() => router.push('/publisher/dashboard'), 1500);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -121,6 +134,7 @@ export default function PublisherEditProfile() {
                     )}
 
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        <ImageUpload id="logo" label="Logo" value={logoUrl} onChange={setLogoUrl} />
                         <div>
                             <label className="block text-gray-700 mb-2">Your Name (Contact Person)</label>
                             <input
@@ -158,6 +172,18 @@ export default function PublisherEditProfile() {
                                 rows="4"
                                 placeholder="About your publishing house..."
                             />
+                        </div>
+                        <div>
+                            <label className="block text-gray-700 mb-2">Year founded</label>
+                            <input type="number" min="1400" max="2100" value={foundedYear} onChange={(e) => setFoundedYear(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-900" />
+                        </div>
+                        <div>
+                            <label className="block text-gray-700 mb-2">Our history</label>
+                            <textarea value={history} onChange={(e) => setHistory(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-900" rows="5" placeholder="How the press began, what you stand for..." />
+                        </div>
+                        <div>
+                            <label className="block text-gray-700 mb-2">Achievements and awards</label>
+                            <textarea value={achievements} onChange={(e) => setAchievements(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-900" rows="4" placeholder="One per line, for example: Winner, State Book Fair 2024" />
                         </div>
                         <div>
                             <label className="block text-gray-700 mb-2">Website</label>
@@ -198,7 +224,7 @@ export default function PublisherEditProfile() {
                                 {saving ? "Saving..." : "Save Changes"}
                             </button>
                             <Link
-                                href="/dashboard"
+                                href="/publisher/dashboard"
                                 className="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600"
                             >
                                 Cancel

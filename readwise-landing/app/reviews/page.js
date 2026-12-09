@@ -7,7 +7,8 @@ export default async function ReviewsPage() {
   const supabase = serverSupabase()
   const { data: reviews } = await supabase.from('user_reviews').select('*').eq('is_approved', true).order('created_at', { ascending: false }).limit(50)
   const list = reviews || []
-  const userIds = [...new Set(list.map((r) => r.user_id))]
+  const { data: replies } = list.length ? await supabase.from('review_replies').select('review_id, body, responder_id').in('review_id', list.map((r) => r.id)) : { data: [] }
+  const userIds = [...new Set([...list.map((r) => r.user_id), ...(replies || []).map((x) => x.responder_id)])]
   const bookIds = [...new Set(list.map((r) => r.book_id))]
   const [{ data: profiles }, { data: books }] = await Promise.all([
     userIds.length ? supabase.from('public_profiles').select('id, full_name, username').in('id', userIds) : { data: [] },
@@ -37,6 +38,12 @@ export default async function ReviewsPage() {
                   <p className="text-xs text-forest-600 mt-2">
                     {u ? <Link href={`/profile/${u.id}`} className="hover:underline">{u.full_name}</Link> : 'A reader'} on {new Date(r.created_at).toLocaleDateString('en-IN')}
                   </p>
+                  {(replies || []).filter((x) => x.review_id === r.id).map((x, i) => (
+                    <div key={i} className="mt-3 pl-3 border-l-2 border-gold-400">
+                      <p className="text-xs text-forest-600">Reply from {pm[x.responder_id]?.full_name || 'the publisher'}</p>
+                      <p className="text-forest-900 text-sm">{x.body}</p>
+                    </div>
+                  ))}
                 </div>
               </article>
             )

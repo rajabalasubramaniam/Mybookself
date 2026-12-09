@@ -21,7 +21,7 @@ export default async function Directory() {
         <div className="grid sm:grid-cols-2 gap-4">
           {list.map((c) => (
             <Link key={c.id} href={`/profile/${c.id}`} className="bg-white rounded-2xl border border-peach-200 p-5 flex gap-4 hover:border-gold-400 transition">
-              <div className="w-14 h-14 rounded-full bg-gold-400 text-forest-900 font-display text-2xl flex items-center justify-center shrink-0">{((c.company_name || c.full_name) || 'U').charAt(0).toUpperCase()}</div>
+              {c.logo_url ? <img src={c.logo_url} alt="" className="w-14 h-14 rounded-full object-cover shrink-0" /> : <div className="w-14 h-14 rounded-full bg-gold-400 text-forest-900 font-display text-2xl flex items-center justify-center shrink-0">{((c.company_name || c.full_name) || 'U').charAt(0).toUpperCase()}</div>}
               <div className="min-w-0">
                 <h2 className="font-semibold text-forest-900">{c.company_name || c.full_name}</h2>
                 {c.about && <p className="text-sm text-forest-700 mt-1 line-clamp-3">{c.about}</p>}

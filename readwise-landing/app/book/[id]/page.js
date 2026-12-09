@@ -36,12 +36,13 @@ export default async function BookPublicPage({ params }) {
 
   const [{ data: reviews }, { data: offers }] = await Promise.all([
     supabase.from('user_reviews').select('*').in('book_id', ids).eq('is_approved', true).order('created_at', { ascending: false }).limit(10),
-    supabase.from('public_publisher_catalog').select('id, publisher_id, price, in_stock, quantity').in('book_id', ids),
+    book.isbn ? supabase.from('public_publisher_titles').select('id, publisher_id, price, in_stock, quantity').eq('isbn', book.isbn) : Promise.resolve({ data: [] }),
   ])
   const list = reviews || []
+  const { data: replies } = list.length ? await supabase.from('review_replies').select('review_id, body, responder_id').in('review_id', list.map((r) => r.id)) : { data: [] }
   const avg = list.length ? (list.reduce((a, r) => a + (r.rating || 0), 0) / list.length).toFixed(1) : null
 
-  const uIds = [...new Set([...list.map((r) => r.user_id), ...(offers || []).map((o) => o.publisher_id)])]
+  const uIds = [...new Set([...list.map((r) => r.user_id), ...(offers || []).map((o) => o.publisher_id), ...(replies || []).map((x) => x.responder_id)])]
   const { data: people } = uIds.length ? await supabase.from('public_profiles').select('id, full_name').in('id', uIds) : { data: [] }
   const pm = Object.fromEntries((people || []).map((p) => [p.id, p]))
 
@@ -92,6 +93,12 @@ export default async function BookPublicPage({ params }) {
                   <p className="text-gold-500 leading-none" aria-label={`${r.rating} out of 5`}>{'★'.repeat(r.rating)}<span className="text-peach-300">{'★'.repeat(5 - r.rating)}</span></p>
                   <p className="text-forest-900 mt-2">{r.review_text}</p>
                   <p className="text-xs text-forest-600 mt-2">{pm[r.user_id]?.full_name || 'A reader'} on {new Date(r.created_at).toLocaleDateString('en-IN')}</p>
+                  {(replies || []).filter((x) => x.review_id === r.id).map((x, i) => (
+                    <div key={i} className="mt-3 ml-4 pl-3 border-l-2 border-gold-400">
+                      <p className="text-xs text-forest-600">Reply from {pm[x.responder_id]?.full_name || 'the publisher'}</p>
+                      <p className="text-forest-900 text-sm">{x.body}</p>
+                    </div>
+                  ))}
                 </article>
               ))}
             </div>
