@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../../lib/supabase/client";
 import Link from "next/link";
-import Turnstile from "../../../components/Turnstile";
+import ShelfPledge from "../../../components/ShelfPledge";
 import { looksLikeJunkName } from "../../../lib/junkName";
 
 export default function SignUp() {
@@ -15,9 +15,8 @@ export default function SignUp() {
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
     const [honeypot, setHoneypot] = useState("");
-    const [captchaToken, setCaptchaToken] = useState(null);
+    const [pledge, setPledge] = useState(null);
     const startedAt = useRef(Date.now());
-    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     const router = useRouter();
     const supabase = createClient();
 
@@ -60,8 +59,8 @@ export default function SignUp() {
             setLoading(false);
             return;
         }
-        if (siteKey && !captchaToken) {
-            setError("Please complete the security check.");
+        if (!pledge) {
+            setError("Please arrange the books on the shelf puzzle first.");
             setLoading(false);
             return;
         }
@@ -80,9 +79,9 @@ export default function SignUp() {
                 data: {
                     full_name: fullName,
                     role: role,
+                    pledge: pledge,
                 },
                 emailRedirectTo: `${window.location.origin}/auth/callback`,
-                ...(captchaToken ? { captchaToken } : {}),
             },
         });
 
@@ -193,7 +192,7 @@ export default function SignUp() {
                         </div>
                     </div>
 
-                    <Turnstile siteKey={siteKey} onToken={setCaptchaToken} />
+                    <ShelfPledge onToken={setPledge} />
 
                     <div>
                         <button
