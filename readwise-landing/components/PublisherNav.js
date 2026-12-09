@@ -1,5 +1,5 @@
 import Link from "next/link";
-const TABS = [["/publisher/dashboard", "Dashboard"], ["/publisher/inventory", "Catalogue"], ["/publisher/enquiries", "Enquiries"], ["/publisher/reviews", "Reviews"], ["/publisher/upload", "Bulk upload"], ["/publisher/events", "Events"], ["/profile/publisher/edit", "My profile"]];
+const TABS = [["/publisher/dashboard", "Dashboard"], ["/publisher/inventory", "Catalogue"], ["/publisher/enquiries", "Enquiries"], ["/publisher/reviews", "Reviews"], ["/publisher/print", "Print on demand"], ["/publisher/upload", "Bulk upload"], ["/publisher/events", "Events"], ["/profile/publisher/edit", "My profile"]];
 export default function PublisherNav({ active }) {
   return (
     <div className="flex gap-2 mb-6 flex-wrap">

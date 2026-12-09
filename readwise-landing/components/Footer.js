@@ -12,6 +12,8 @@ export default function Footer() {
         <span className="mx-3 text-forest-400">|</span>
         <a href="/publishers" className="text-peach-200 hover:text-white underline">Publishers</a>
         <span className="mx-3 text-forest-400">|</span>
+        <a href="/print" className="text-peach-200 hover:text-white underline">Print on demand</a>
+        <span className="mx-3 text-forest-400">|</span>
         <a href="/events" className="text-peach-200 hover:text-white underline">Events</a>
         <span className="mx-3 text-forest-400">|</span>
         <a href="/reviews" className="text-peach-200 hover:text-white underline">Reviews</a>
