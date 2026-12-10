@@ -1,3 +1,4 @@
+import WatchButton from '../../../components/WatchButton'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { serverSupabase } from '../../../lib/publicSupabase'
@@ -62,6 +63,7 @@ export default async function BookPublicPage({ params }) {
           </div>
           <div>
             <h1 className="font-display text-4xl text-forest-900">{book.title}</h1>
+            {book.isbn && <div className="mt-3"><WatchButton isbn={book.isbn} bookId={book.id} title={book.title} /></div>}
             {book.author && <p className="text-lg text-forest-700 mt-1">{book.author.trim()}</p>}
             <p className="text-sm text-forest-600 mt-3">
               {[book.genre, book.total_pages ? `${book.total_pages} pages` : null].filter(Boolean).join(' · ')}
