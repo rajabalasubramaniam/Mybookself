@@ -4,8 +4,8 @@ import { createClient } from "../lib/supabase/client";
 import ImageUpload from "./ImageUpload";
 import CoverUpload from "./CoverUpload";
 
-export const PRINT_STATUS = { new: "New", confirmed: "Confirmed", paid: "Paid", shipped: "Shipped", done: "Done", cancelled: "Cancelled" };
-const blank = { title: "", author: "", isbn: "", description: "", cover_url: "", price: "", lead_days: "", upi_id: "", qr_url: "" };
+export const PRINT_STATUS = { new: "Ordered", confirmed: "Order confirmed", paid: "Money received", shipped: "Shipped", done: "Delivered", cancelled: "Cancelled" };
+const blank = { title: "", author: "", isbn: "", description: "", cover_url: "", price: "", lead_days: "", max_copies: "", upi_id: "", qr_url: "" };
 
 export default function PrintSeller({ Nav, active }) {
   const supabase = createClient();
@@ -32,13 +32,13 @@ export default function PrintSeller({ Nav, active }) {
     e.preventDefault(); setBusy(true); setMsg("");
     if (!f.upi_id.trim() && !f.qr_url) { setMsg("Add a UPI ID or a payment QR, so readers know how to pay you."); setBusy(false); return; }
     const { data: { user } } = await supabase.auth.getUser();
-    const row = { title: f.title.trim(), author: f.author.trim() || null, isbn: f.isbn.replace(/[^0-9Xx]/g, "") || null, description: f.description.trim() || null, cover_url: f.cover_url || null, price: parseFloat(f.price), lead_days: f.lead_days ? parseInt(f.lead_days) : null, upi_id: f.upi_id.trim() || null, qr_url: f.qr_url || null };
+    const row = { title: f.title.trim(), author: f.author.trim() || null, isbn: f.isbn.replace(/[^0-9Xx]/g, "") || null, description: f.description.trim() || null, cover_url: f.cover_url || null, price: parseFloat(f.price), lead_days: f.lead_days ? parseInt(f.lead_days) : null, max_copies: f.max_copies ? parseInt(f.max_copies) : null, upi_id: f.upi_id.trim() || null, qr_url: f.qr_url || null };
     const { error } = editId ? await supabase.from("print_offers").update(row).eq("id", editId) : await supabase.from("print_offers").insert({ ...row, seller_id: user.id });
     setBusy(false);
     if (error) setMsg("Could not save: " + error.message);
     else { setF(blank); setEditId(null); setMsg(editId ? "Saved." : "Listed. It shows on the Print on demand page once your account is approved."); load(); }
   };
-  const edit = (o) => { setEditId(o.id); setF({ title: o.title, author: o.author || "", isbn: o.isbn || "", description: o.description || "", cover_url: o.cover_url || "", price: o.price, lead_days: o.lead_days || "", upi_id: o.upi_id || "", qr_url: o.qr_url || "" }); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const edit = (o) => { setEditId(o.id); setF({ title: o.title, author: o.author || "", isbn: o.isbn || "", description: o.description || "", cover_url: o.cover_url || "", price: o.price, lead_days: o.lead_days || "", max_copies: o.max_copies || "", upi_id: o.upi_id || "", qr_url: o.qr_url || "" }); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const toggle = async (o) => { await supabase.from("print_offers").update({ is_active: !o.is_active }).eq("id", o.id); load(); };
   const remove = async (o) => { if (confirm(`Delete "${o.title}"? Its requests are deleted too.`)) { await supabase.from("print_offers").delete().eq("id", o.id); load(); } };
   const setStatus = async (id, status) => { await supabase.from("print_requests").update({ status }).eq("id", id); load(); };
@@ -65,6 +65,10 @@ export default function PrintSeller({ Nav, active }) {
             <p className="text-sm text-forest-800 mt-2"><b>{r.full_name}</b>, {r.phone}</p>
             <p className="text-sm text-forest-800 whitespace-pre-wrap">{r.address}</p>
             {r.note && <p className="text-sm text-forest-600 mt-1">Note: {r.note}</p>}
+            <p className="text-sm mt-2 text-forest-800">
+              {r.reader_paid_at ? <span className="text-forest-900">Reader says money was sent on {new Date(r.reader_paid_at).toLocaleDateString("en-IN")}. Check your account, then mark Money received.</span> : <span className="text-forest-600">Reader has not marked payment yet.</span>}
+              {r.received_at && <span className="block text-forest-900">Reader confirmed the book arrived.</span>}
+            </p>
             <div className="flex flex-wrap items-center gap-2 mt-3">
               <label className="text-sm text-forest-700">Status</label>
               <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} className="border border-peach-200 rounded-lg px-2 py-1 text-sm bg-white">
@@ -84,6 +88,7 @@ export default function PrintSeller({ Nav, active }) {
           <input placeholder="ISBN (optional)" value={f.isbn} onChange={(e) => setF({ ...f, isbn: e.target.value })} className={input} />
           <input required type="number" min="0" step="0.01" placeholder="Price per copy (₹)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} className={input} />
           <input type="number" min="1" max="120" placeholder="Days to print and send" value={f.lead_days} onChange={(e) => setF({ ...f, lead_days: e.target.value })} className={input} />
+          <input type="number" min="1" placeholder="Copy limit for this print run (optional)" value={f.max_copies} onChange={(e) => setF({ ...f, max_copies: e.target.value })} className={input} />
         </div>
         <textarea rows="3" placeholder="About the book, paper, binding, size..." value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className={input} maxLength={1500} />
         <CoverUpload id="po-cover" value={f.cover_url} onChange={(u) => setF((p) => ({ ...p, cover_url: u }))} />
@@ -104,7 +109,7 @@ export default function PrintSeller({ Nav, active }) {
         <div className="space-y-2">
           {offers.map((o) => (
             <div key={o.id} className="bg-white rounded-xl border border-peach-200 p-3 flex flex-wrap justify-between items-center gap-3">
-              <div><p className="font-medium text-forest-900">{o.title}</p><p className="text-xs text-forest-600">₹{o.price}{o.lead_days ? `, ${o.lead_days} days` : ""} · {o.is_active ? "Open for requests" : "Paused"}</p></div>
+              <div><p className="font-medium text-forest-900">{o.title}</p><p className="text-xs text-forest-600">₹{o.price}{o.lead_days ? `, ${o.lead_days} days` : ""} · {o.is_active ? "Open for requests" : "Paused"}{o.max_copies ? ` · limit ${o.max_copies}` : ""}</p></div>
               <div className="flex gap-3 text-sm">
                 <button onClick={() => edit(o)} className="underline text-forest-800">Edit</button>
                 <button onClick={() => toggle(o)} className="underline text-forest-800">{o.is_active ? "Pause" : "Open"}</button>

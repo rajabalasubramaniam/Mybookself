@@ -21,7 +21,7 @@ export default function PrintRequestButton({ offer }) {
     e.preventDefault(); setBusy(true); setErr("");
     const { data, error } = await supabase.from("print_requests").insert({ offer_id: offer.id, reader_id: user.id, copies: parseInt(f.copies) || 1, full_name: f.full_name.trim(), phone: f.phone.trim(), address: f.address.trim(), note: f.note.trim() || null }).select("id").single();
     setBusy(false);
-    if (error) setErr(error.message.includes("several") || error.message.includes("not open") ? error.message : "Could not send. Check your name, phone (6+ digits) and address (10+ characters).");
+    if (error) setErr(error.message.includes("several") || error.message.includes("not open") || error.message.includes("copies are left") ? error.message : "Could not send. Check your name, phone (6+ digits) and address (10+ characters).");
     else setSent(data.id);
   };
   const input = "w-full border border-peach-200 rounded-lg px-3 py-2";
@@ -44,7 +44,7 @@ export default function PrintRequestButton({ offer }) {
               <form onSubmit={send} className="space-y-3">
                 <h3 className="font-display text-2xl">Request {offer.title}</h3>
                 <p className="text-sm text-forest-700">₹{offer.price} per copy. Your phone and address go only to the seller.</p>
-                <input type="number" min="1" max="500" required value={f.copies} onChange={(e) => setF({ ...f, copies: e.target.value })} className={input} aria-label="Copies" />
+                <input type="number" min="1" max={offer.max_copies ? Math.max(1, offer.max_copies - (offer.ordered_copies || 0)) : 500} required value={f.copies} onChange={(e) => setF({ ...f, copies: e.target.value })} className={input} aria-label="Copies" />
                 <input required placeholder="Your name" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} className={input} maxLength={120} />
                 <input required type="tel" placeholder="Phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} className={input} maxLength={20} />
                 <textarea required rows="3" placeholder="Delivery address with pin code" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} className={input} maxLength={500} />

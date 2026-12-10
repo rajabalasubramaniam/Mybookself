@@ -5,6 +5,26 @@ import { createClient } from "../../../lib/supabase/client";
 import PaymentBox from "../../../components/PaymentBox";
 import { PRINT_STATUS } from "../../../components/PrintSeller";
 
+function Tracker({ r }) {
+  const order = ["new", "confirmed", "paid", "shipped", "done"];
+  const at = order.indexOf(r.status);
+  const steps = [
+    ["Ordered", true],
+    ["Seller confirmed", at >= 1],
+    ["You sent money", !!r.reader_paid_at],
+    ["Seller received money", at >= 2],
+    ["Shipped", at >= 3],
+    ["You received it", !!r.received_at || r.status === "done"],
+  ];
+  return (
+    <ol className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+      {steps.map(([l, ok]) => (
+        <li key={l} className={`text-xs rounded-lg px-2 py-1.5 border ${ok ? "bg-forest-900 text-peach-50 border-forest-900" : "bg-white text-forest-600 border-peach-200"}`}>{ok ? "✓ " : ""}{l}</li>
+      ))}
+    </ol>
+  );
+}
+
 export default function MyPrintRequests() {
   const supabase = createClient();
   const [rows, setRows] = useState(null);
@@ -17,6 +37,7 @@ export default function MyPrintRequests() {
     setRows(data || []);
   };
   useEffect(() => { load(); }, []);
+  const mark = async (id, field) => { await supabase.from("print_requests").update({ [field]: new Date().toISOString() }).eq("id", id); load(); };
   const cancel = async (id) => { await supabase.from("print_requests").update({ status: "cancelled" }).eq("id", id); load(); };
   if (!rows) return <div className="p-6">Loading...</div>;
   return (
@@ -33,7 +54,10 @@ export default function MyPrintRequests() {
               <span className="text-sm text-gold-700 font-medium">{PRINT_STATUS[r.status]}</span>
             </div>
             <p className="text-xs text-forest-600 mb-3">{new Date(r.created_at).toLocaleString("en-IN")}</p>
-            {!["done", "cancelled"].includes(r.status) && <PaymentBox requestId={r.id} />}
+            {r.status !== "cancelled" && <Tracker r={r} />}
+            {!["done", "cancelled"].includes(r.status) && !r.reader_paid_at && <PaymentBox requestId={r.id} />}
+            {!["done", "cancelled"].includes(r.status) && !r.reader_paid_at && <button onClick={() => mark(r.id, "reader_paid_at")} className="mt-3 bg-gold-400 text-forest-900 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-gold-300">I have sent the money</button>}
+            {["shipped", "done"].includes(r.status) && !r.received_at && <button onClick={() => mark(r.id, "received_at")} className="mt-3 bg-forest-900 text-peach-50 font-semibold px-4 py-2 rounded-lg text-sm">I received the book</button>}
             {r.status === "new" && <button onClick={() => cancel(r.id)} className="text-sm underline text-red-600 mt-3">Cancel this request</button>}
           </article>
         ))}

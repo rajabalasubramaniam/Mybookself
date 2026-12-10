@@ -46,6 +46,18 @@ export default function PublisherDashboard() {
         <Link href="/publisher/events" className="border border-forest-900 text-forest-900 px-4 py-2 rounded-lg hover:bg-peach-100">Submit an event</Link>
         <Link href={`/profile/${s.prof?.id}`} className="border border-forest-900 text-forest-900 px-4 py-2 rounded-lg hover:bg-peach-100">View my public page</Link>
       </div>
+      <h2 className="font-display text-2xl text-forest-900 mb-3">Recently updated titles</h2>
+      {s.titles.length === 0 ? <p className="bg-white rounded-2xl border border-peach-200 p-6 text-forest-700 mb-8">No titles yet.</p> : (
+        <div className="space-y-2 mb-8">
+          {[...s.titles].sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at)).slice(0, 6).map((t) => (
+            <Link key={t.id} href={`/publisher/inventory/${t.id}/edit`} className="bg-white rounded-xl border border-peach-200 p-3 flex justify-between gap-3 hover:border-gold-400">
+              <span className="text-forest-900">{t.title}</span>
+              <span className="text-forest-700 text-sm">{t.price ? `₹${t.price}` : "No price"}, {t.quantity || 0} in stock, {new Date(t.updated_at || t.created_at).toLocaleDateString("en-IN")}</span>
+            </Link>
+          ))}
+          <Link href="/publisher/inventory" className="text-sm underline text-forest-800">See the full catalogue ({s.titles.length})</Link>
+        </div>
+      )}
       <h2 className="font-display text-2xl text-forest-900 mb-3">Most held on reader shelves</h2>
       {s.top.length === 0 ? <p className="bg-white rounded-2xl border border-peach-200 p-6 text-forest-700 mb-8">No reader holds your titles yet. Add ISBNs so we can match them.</p> : (
         <div className="space-y-2 mb-8">

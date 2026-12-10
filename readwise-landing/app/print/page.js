@@ -28,9 +28,12 @@ export default async function PrintPage() {
                 <h2 className="font-semibold text-forest-900">{o.title}</h2>
                 {o.author && <p className="text-sm text-forest-700">{o.author}</p>}
                 <p className="text-sm text-forest-800 mt-1">₹{o.price} per copy{o.lead_days ? `, ready in about ${o.lead_days} days` : ''}</p>
+                <p className="text-sm text-gold-700 font-medium mt-1">
+                  {o.max_copies ? (o.ordered_copies >= o.max_copies ? 'Fully booked' : `${o.ordered_copies} of ${o.max_copies} copies requested, ${o.max_copies - o.ordered_copies} left`) : (o.ordered_copies > 0 ? `${o.ordered_copies} ${o.ordered_copies === 1 ? 'copy' : 'copies'} requested by ${o.order_count} ${o.order_count === 1 ? 'reader' : 'readers'}` : 'Be the first to request')}
+                </p>
                 <p className="text-xs text-forest-600">Sold by <Link href={`/profile/${o.seller_id}`} className="underline">{pm[o.seller_id] || 'a seller'}</Link></p>
                 {o.description && <p className="text-xs text-forest-600 mt-1 line-clamp-2">{o.description}</p>}
-                <div className="mt-3"><PrintRequestButton offer={o} /></div>
+                <div className="mt-3">{o.max_copies && o.ordered_copies >= o.max_copies ? <span className="text-sm text-forest-600">No copies left</span> : <PrintRequestButton offer={o} />}</div>
               </div>
             </article>
           ))}
