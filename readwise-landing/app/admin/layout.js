@@ -20,6 +20,7 @@ export default function AdminLayout({ children }) {
     const navItems = [
         { name: "Dashboard", href: "/admin", icon: "📊" },
         { name: "Launch", href: "/admin/launch", icon: "🚀" },
+        { name: "Feedback", href: "/admin/feedback", icon: "💬" },
         { name: "Events", href: "/admin/events", icon: "📅" },
         { name: "Trending Books", href: "/admin/trending", icon: "🔥" },
         { name: "Reviews", href: "/admin/reviews", icon: "⭐" },

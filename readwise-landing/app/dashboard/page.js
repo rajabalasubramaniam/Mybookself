@@ -10,6 +10,7 @@ import ShelfHealth from '../../components/ShelfHealth';
 import ReadingStreak from '../../components/ReadingStreak';
 import FollowingStrip from '../../components/FollowingStrip';
 import Challenges from './Challenges';
+import { GettingStarted, ReaderTypeCard } from '../../components/GettingStarted';
 import Icon from "../../components/Icon";
 
 export default function Dashboard() {
@@ -79,6 +80,8 @@ export default function Dashboard() {
                     Welcome back, {profile?.full_name || user?.email}!
                 </h1>
 
+                <GettingStarted books={books} />
+
                 {/* Stats Cards */}
                 <div className="grid md:grid-cols-3 gap-6 mb-8">
                     <div className="bg-white p-6 rounded-xl shadow">
@@ -100,6 +103,7 @@ export default function Dashboard() {
                         <NextBook books={books} />
                         <ShelfHealth books={books} />
                         <ReadingStreak books={books} />
+                        <ReaderTypeCard books={books} />
                     </div>
                 )}
 
