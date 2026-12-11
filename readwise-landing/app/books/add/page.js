@@ -209,6 +209,11 @@ export default function AddBook() {
                     <span className="block text-sm text-blue-100 mt-1">Fastest for many books: scan a whole shelf with your phone camera, then save them all at once.</span>
                 </Link>
 
+                <Link href="/books/import" className="block mb-4 p-4 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow">
+                    <span className="font-semibold text-blue-900">Import from a file (CSV)</span>
+                    <span className="block text-sm text-gray-600 mt-1">Have hundreds of books in a spreadsheet or Goodreads? Add them all at once.</span>
+                </Link>
+
                 <div className="flex space-x-4 mb-6">
                     <button
                         onClick={() => setManualEntry(false)}
